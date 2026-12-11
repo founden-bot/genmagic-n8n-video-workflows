@@ -1,0 +1,42 @@
+# GenMagic n8n Video Workflows (Production Templates)
+
+5 production-grade, multi-node **n8n** workflow JSON templates for automated AI video generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node.
+
+Every workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20s` -> `Video > Get` -> `IF completed / failed`) so renders never time out an n8n worker, uploads finished MP4s to Google Drive, logs exact `cost_usd` and `balance_usd` to Google Sheets, and alerts on failed renders (failed renders are never billed).
+
+## Included Workflows
+
+| File | Use Case | Live Video Model | Est. Cost / Clip |
+|---|---|---|---|
+| `workflows/01-faceless-youtube-shorts-veo31.json` | Daily Faceless YouTube Shorts | `google/veo-3.1-lite` (720p, 6s, audio) | ~$0.27 |
+| `workflows/02-shopify-product-ugc-video-ads-seedance.json` | Shopify Webhook -> UGC Video Ads | `bytedance/seedance-2.5-flash` (720p, 5s, audio) | ~$1.13 |
+| `workflows/03-real-estate-listing-tour-veo31.json` | Listing Photos -> Walkthrough Tour | `google/veo-3.1-lite` (1080p, 6s, audio) | ~$0.45 |
+| `workflows/04-consistent-character-series-happywan.json` | Consistent-Character Episodes | `alibaba/happywan` (720p, 8s, references, audio) | ~$1.20 |
+| `workflows/05-rss-news-to-vertical-video-grok.json` | RSS News -> Daily 9:16 Shorts | `x-ai/grok-imagine-video-1.5-lite` (720p, 5s, audio) | ~$0.23 |
+
+## Quick Start (2 Minutes)
+
+1. In n8n, open **Nodes Panel** -> search **GenMagic** -> install the verified `n8n-nodes-genmagic` node.
+2. Get a pay-as-you-go API key at [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows) ($0.50 starter credit after email verification; top-ups from $5 never expire).
+3. Download any JSON from `workflows/` and import via **Workflow menu -> Import from File**.
+4. Select your **GenMagic API**, Google Drive, and Google Sheets credentials and click **Execute Workflow**.
+
+## Live Served Video Models on GenMagic
+
+| Model ID | Best For | Resolutions | Durations | Native Audio | Starting Price |
+|---|---|---|---|---|---|
+| `google/veo-3.1-lite` | Fast high-volume clips, first+last frame | 720p, 1080p | 4s, 6s, 8s | Yes | $0.045/sec (720p) |
+| `google/veo-3.1-fast` | Crisp 1080p/4K commercial shots | 720p, 1080p, 4K | 4s, 6s, 8s | Yes | $0.12/sec (720p) |
+| `x-ai/grok-imagine-video-1.5-lite` | Ultra-low-cost batch shorts & drafts | 480p, 720p, 1080p | 1s-15s | Yes | $0.03/sec (480p) |
+| `alibaba/happywan` | Consistent characters & up to 45s clips | 480p, 720p, 1080p | 2s-45s | Yes | $0.075/sec (480p) |
+| `bytedance/seedance-2.0-fast` | Dynamic motion & product ads | 480p, 720p | 4s-15s | Yes | $0.081/sec (480p) |
+| `bytedance/seedance-2.5-flash` | Multi-reference consistent characters | 480p, 720p | 4s-30s | Yes | $0.101/sec (480p) |
+| `black-forest-labs/flux-3-1-video` | High-detail 1080p-4K product visuals | 720p, 1080p, 2K, 4K | 5s-20s | Yes | $0.09/sec (720p) |
+| `runway/gen-4.5` | Cinematic camera control | 720p | 2s-10s | No | $0.18/sec (720p) |
+| `minimax/hailuo-2.3` | Stylized character motion | 1080p | 6s, 10s | No | $0.123/sec (1080p) |
+
+
+## For Agencies & YouTube Creators
+
+- **Agency Bulk Credit Packs**: $100, $250, $500, and $1,000 packs with free team seats and VAT/tax-ID invoices at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
+- **Creator & Agency Affiliate Program**: Earn **15% cash** on every payment a referred customer makes in their first 30 days (credit packs up to $1,000 and monthly/annual plans), plus **10% in GenMagic credit** for the rest of their first 12 months. Instant sign-up: [genmagic.co/affiliates](https://genmagic.co/affiliates?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
