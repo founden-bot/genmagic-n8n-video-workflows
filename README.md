@@ -40,3 +40,21 @@ Every workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20
 
 - **Agency Bulk Credit Packs**: $100, $250, $500, and $1,000 packs with free team seats and VAT/tax-ID invoices at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 - **Creator & Agency Affiliate Program**: Earn **15% cash** on every payment a referred customer makes in their first 30 days (credit packs up to $1,000 and monthly/annual plans), plus **10% in GenMagic credit** for the rest of their first 12 months. Instant sign-up: [genmagic.co/affiliates](https://genmagic.co/affiliates?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
+## Official SDKs, CLI & MCP (`genmagic@0.2.0`)
+
+Prefer code, CLI, or an AI coding agent alongside visual workflows? Every tool shares the exact same `GENMAGIC_API_KEY` and pay-as-you-go balance (or Annual Pro `$180/yr` -> `$216` credit / Studio `$490/yr` -> `$588` credit):
+
+```bash
+# Python SDK, CLI & built-in MCP server
+pip install genmagic
+uvx --from genmagic genmagic-mcp
+
+# JavaScript / TypeScript SDK & CLI
+npm install genmagic
+
+# LangChain / LangGraph & Flowise packages
+pip install langchain-genmagic
+npm install langchain-genmagic flowise-genmagic
+```
+
+Get your instant `$0.50` starter API key at [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=repo&utm_campaign=sdk-020).
