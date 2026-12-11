@@ -1,0 +1,451 @@
+{
+  "name": "Consistent-Character Animated Series Episode Pipeline (Alibaba HappyWan)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Consistent-Character Series (Alibaba HappyWan)\nPasses your character reference image into HappyWan (`references: true`, up to 45s clips with native audio) so face and outfit stay locked across every scene in an episode.",
+        "height": 340,
+        "width": 420,
+        "color": 4
+      },
+      "id": "sticky-setup-character-series",
+      "name": "Setup & Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Polling & Error Handling\n`Wait for Completion` is off so long renders never time out an n8n worker. The loop polls `Video > Get` every 20 seconds until `status === 'completed'`, logs cost to Sheets, and uploads binary MP4 to Drive.",
+        "height": 220,
+        "width": 360,
+        "color": 5
+      },
+      "id": "sticky-poll-character-series",
+      "name": "Async Polling Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "New Character Episode",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "character_sheet_url",
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "trig-char",
+      "name": "Episode Brief Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "generate",
+        "textModel": "auto",
+        "prompt": "={{ 'Write a concise 3-shot visual video brief JSON array [{scene, visual_prompt, voice_line}] for: ' + ($json.topic || $json.product_name || $json.title || 'modern espresso machine') }}"
+      },
+      "id": "gm-script-character-series",
+      "name": "GenMagic Scriptwriter",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 1,
+      "position": [
+        240,
+        120
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text || $input.first().json.output || '';\nlet scenes = [];\ntry {\n  const m = raw.match(/\\[[\\s\\S]*\\]/);\n  scenes = JSON.parse(m ? m[0] : raw);\n} catch {\n  scenes = [{\n    scene: 1,\n    visual_prompt: 'Close-up cinematic shot with natural lighting and steady dolly motion',\n    voice_line: 'Here is a quick look at what makes this stand out.'\n  }];\n}\nreturn scenes.slice(0, 3).map((s, i) => ({\n  json: {\n    scene: i + 1,\n    keyframe_prompt: `Photorealistic 9:16 keyframe still: ${s.visual_prompt}`,\n    video_prompt: `${s.visual_prompt}. Smooth cinematic motion. Spoken line: \"${s.voice_line || ''}\"`\n  }\n}));"
+      },
+      "id": "code-parse-character-series",
+      "name": "Parse Scenes & Prompts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "imageModel": "google/gemini-nano-banana-2.1",
+        "prompt": "={{ $json.keyframe_prompt }}"
+      },
+      "id": "gm-image-character-series",
+      "name": "GenMagic Opening Keyframe",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 1,
+      "position": [
+        680,
+        120
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "videoModel": "alibaba/happywan",
+        "prompt": "={{ $json.video_prompt }}",
+        "waitForCompletion": false,
+        "options": {
+          "aspect_ratio": "16:9",
+          "duration": 8,
+          "resolution": "720p",
+          "generate_audio": true,
+          "referenceImageFields": "data"
+        }
+      },
+      "id": "gm-vid-start-character-series",
+      "name": "GenMagic Start Video",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 1,
+      "position": [
+        900,
+        120
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "id": "wait-character-series",
+      "name": "Wait 20s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ $json.id }}"
+      },
+      "id": "gm-vid-get-character-series",
+      "name": "GenMagic Check Video",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        120
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-done",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-done-character-series",
+      "name": "Is Video Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-fail",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-fail-character-series",
+      "name": "Did Render Fail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ 'character-series-' + $json.id + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_DRIVE_FOLDER_ID"
+        }
+      },
+      "id": "gdrive-character-series",
+      "name": "Upload MP4 to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1820,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "EpisodeLedger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('GenMagic Check Video').item.json.id }}",
+            "model": "={{ $('GenMagic Check Video').item.json.model }}",
+            "video_url": "={{ $('GenMagic Check Video').item.json.url }}",
+            "cost_usd": "={{ $('GenMagic Check Video').item.json.cost_usd }}",
+            "balance_usd": "={{ $('GenMagic Check Video').item.json.balance_usd }}",
+            "drive_file": "={{ $json.webViewLink }}"
+          }
+        }
+      },
+      "id": "sheets-character-series",
+      "name": "Log Clip & Cost to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2060,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.ALERT_EMAIL || 'ops@example.com' }}",
+        "subject": "GenMagic Video Render Failed (character-series)",
+        "message": "={{ 'Render failed (not billed). Job ID: ' + $json.id + ' Error: ' + ($json.error || 'unknown') }}"
+      },
+      "id": "fail-notify-character-series",
+      "name": "Notify Render Failure",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1820,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Episode Brief Form": {
+      "main": [
+        [
+          {
+            "node": "GenMagic Scriptwriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic Scriptwriter": {
+      "main": [
+        [
+          {
+            "node": "Parse Scenes & Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Scenes & Prompts": {
+      "main": [
+        [
+          {
+            "node": "GenMagic Opening Keyframe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic Opening Keyframe": {
+      "main": [
+        [
+          {
+            "node": "GenMagic Start Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic Start Video": {
+      "main": [
+        [
+          {
+            "node": "Wait 20s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20s": {
+      "main": [
+        [
+          {
+            "node": "GenMagic Check Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic Check Video": {
+      "main": [
+        [
+          {
+            "node": "Is Video Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Video Ready?": {
+      "main": [
+        [
+          {
+            "node": "Upload MP4 to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Did Render Fail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did Render Fail?": {
+      "main": [
+        [
+          {
+            "node": "Notify Render Failure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 20s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload MP4 to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Log Clip & Cost to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
