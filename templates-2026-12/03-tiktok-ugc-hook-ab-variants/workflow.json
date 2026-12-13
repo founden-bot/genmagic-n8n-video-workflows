@@ -1,0 +1,135 @@
+{
+  "name": "TikTok 3-Hook Parallel A/B Video Generator (Wan 3.0 + GenMagic)",
+  "meta": {
+    "template": "03-tiktok-ugc-hook-ab-variants",
+    "requires_env": [
+      "GENMAGIC_API_KEY"
+    ],
+    "get_api_key": "https://genmagic.co/get-api-key?utm_source=github&utm_medium=workflow-template&utm_campaign=03-tiktok-ugc-hook-ab-variants",
+    "docs": "https://genmagic.co/developers?utm_source=github&utm_medium=workflow-template&utm_campaign=03-tiktok-ugc-hook-ab-variants"
+  },
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "name": "Manual / Webhook Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "genmagic-video-1",
+      "name": "GenMagic Unified Video API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://genmagic.co/api/v1/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.GENMAGIC_API_KEY}}"
+            },
+            {
+              "name": "X-GenMagic-Client",
+              "value": "n8n-template/03-tiktok-ugc-hook-ab-variants"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"alibaba/wan-3.0\",\"prompt\":\"Fast-paced 9:16 TikTok hook opening with dramatic camera push-in and synchronized audio\",\"aspect_ratio\":\"9:16\",\"duration\":6,\"sound\":true}"
+      }
+    },
+    {
+      "id": "wait-poll-1",
+      "name": "Wait 20s & Poll Clip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://genmagic.co/api/v1/videos/{{$json.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.GENMAGIC_API_KEY}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "log-3",
+      "name": "Collect Hook Variant",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "variant_url",
+              "value": "={{$json.output_url}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual / Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "GenMagic Unified Video API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic Unified Video API": {
+      "main": [
+        [
+          {
+            "node": "Wait 20s & Poll Clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20s & Poll Clip": {
+      "main": [
+        [
+          {
+            "node": "Collect Hook Variant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
