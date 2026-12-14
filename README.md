@@ -58,3 +58,12 @@ npm install langchain-genmagic flowise-genmagic
 ```
 
 Get your instant `$0.50` starter API key at [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=repo&utm_campaign=sdk-020).
+
+## Live Pay-As-You-Go Pricing (Dec 2026, No Subscription)
+
+One non-expiring GenMagic balance ($0.50 free verified starter credit, top-ups from $5, $0 billed on failed renders) powers every workflow:
+
+- **Video:** [from $0.037/clip](https://genmagic.co/pay-as-you-go-ai-video-generator) (Veo 3.1, Seedance 2.0 & 2.5, Wan 3.0, HappyWan, Grok Imagine, Runway Gen-4.5; [per-second table](https://genmagic.co/video-api-pricing))
+- **Images:** [from $0.01/image](https://genmagic.co/pay-as-you-go-ai-image-generator) (Nano Banana 2.1/Pro, GPT Image, FLUX 3, Seedream 5)
+- **Music:** [Google Lyria 3 from $0.12/full song and $0.06/30s clip](https://genmagic.co/pay-as-you-go/lyria)
+- **Unified OpenAI-compatible API:** [Pay-as-you-go AI API](https://genmagic.co/pay-as-you-go-ai-api) (`GET https://genmagic.co/api/v1/models`)
