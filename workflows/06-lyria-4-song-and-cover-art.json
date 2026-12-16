@@ -1,0 +1,168 @@
+{
+  "name": "Google Lyria 4 song and cover art pack with GenMagic",
+  "nodes": [
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c01",
+      "name": "How to use it",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Google Lyria 4 Song & Cover Art\nOne brief in, a full Lyria 4 MP3 song ($0.15) and matching square cover art out.\n\n1. Open any GenMagic node and choose your **GenMagic API** credential (a free key comes with a starter credit at genmagic.co/get-api-key).\n2. Change the song prompt (or lyrics) and cover art description in **Your track brief**.\n3. Select **Execute workflow**.\n\nUses **google/lyria-4** ($0.15/song) with no Google AI Ultra subscription or Google Cloud project. Swap **music_model** to **google/lyria-3-clip-preview** ($0.06) for 30-second ad jingles.",
+        "height": 340,
+        "width": 380,
+        "color": 5
+      }
+    },
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c02",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c03",
+      "name": "Your track brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "song_prompt",
+              "value": "Warm upbeat indie-pop background track for a product launch video, crisp acoustic guitar, subtle synth pulse, clean bright mix, 112 BPM",
+              "type": "string"
+            },
+            {
+              "id": "m2",
+              "name": "cover_prompt",
+              "value": "Minimalist modern album cover art, sunlit ocean horizon with clean geometric cobalt blue prism light reflection, crisp editorial photography, no text",
+              "type": "string"
+            },
+            {
+              "id": "m3",
+              "name": "music_model",
+              "value": "google/lyria-4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c04",
+      "name": "Generate Lyria 4 song",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "resource": "audio",
+        "operation": "generateMusic",
+        "musicModel": "={{ $json.music_model }}",
+        "prompt": "={{ $json.song_prompt }}",
+        "binaryPropertyName": "song"
+      }
+    },
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c05",
+      "name": "Generate cover art",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "imageModel": "auto",
+        "prompt": "={{ $('Your track brief').first().json.cover_prompt }}",
+        "options": {
+          "size": "1024x1024"
+        },
+        "downloadFile": true,
+        "binaryPropertyName": "cover"
+      }
+    },
+    {
+      "id": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c06",
+      "name": "Release pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const song = $('Generate Lyria 4 song').first();\nconst cover = $input.first();\nreturn [{\n  json: {\n    song_url: song.json.url ?? null,\n    cover_url: cover.json.url ?? null,\n    music_model: song.json.model ?? 'google/lyria-4',\n    total_cost_usd: Number((Number(song.json.cost_usd ?? 0) + Number(cover.json.cost_usd ?? 0)).toFixed(4)),\n    balance_usd: cover.json.balance_usd ?? null,\n  },\n  binary: { song: song.binary?.song, cover: cover.binary?.cover },\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Your track brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your track brief": {
+      "main": [
+        [
+          {
+            "node": "Generate Lyria 4 song",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Lyria 4 song": {
+      "main": [
+        [
+          {
+            "node": "Generate cover art",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate cover art": {
+      "main": [
+        [
+          {
+            "node": "Release pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
