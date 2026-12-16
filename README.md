@@ -46,15 +46,16 @@ Every workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20
 Prefer code, CLI, or an AI coding agent alongside visual workflows? Every tool shares the exact same `GENMAGIC_API_KEY` and pay-as-you-go balance (or Annual Pro `$180/yr` -> `$216` credit / Studio `$490/yr` -> `$588` credit):
 
 ```bash
-# Python SDK, CLI & built-in MCP server
+# Python SDK, CLI & standalone uvx MCP server
 pip install genmagic
-uvx --from genmagic genmagic-mcp
+uvx genmagic-mcp
 
-# JavaScript / TypeScript SDK & CLI
+# JavaScript / TypeScript SDK, CLI & MCP server
 npm install genmagic
+npx -y genmagic-mcp
 
-# LangChain / LangGraph & Flowise packages
-pip install langchain-genmagic
+# CrewAI, LangChain / LangGraph & Flowise packages
+pip install crewai-genmagic langchain-genmagic
 npm install langchain-genmagic flowise-genmagic
 ```
 
