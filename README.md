@@ -65,7 +65,7 @@ One non-expiring GenMagic balance ($0.50 free verified starter credit, top-ups f
 
 - **Video:** [from $0.037/clip](https://genmagic.co/pay-as-you-go-ai-video-generator) (Veo 3.1, Seedance 2.0 & 2.5, Wan 3.0, HappyWan, Grok Imagine, Runway Gen-4.5; [per-second table](https://genmagic.co/video-api-pricing))
 - **Images:** [from $0.01/image](https://genmagic.co/pay-as-you-go-ai-image-generator) (Nano Banana 3, GPT Image 2.6 Sunburst, FLUX 3, Seedream 5)
-- **Vector SVG & Cutouts:** [Recraft V4.1 Vector SVG API](https://genmagic.co/svg-api) (from $0.05/SVG) and [Background Removal API](https://genmagic.co/background-removal-api) ($0.015/image)
+- **Vector SVG & Cutouts:** [Recraft Vector SVG API](https://genmagic.co/svg-api) (from $0.075/SVG, $0.12 for V4.1 Vector) and [Background Removal API](https://genmagic.co/background-removal-api) ($0.015/image)
 - **Music:** [Google Lyria 4 ($0.15/song) & Lyria 3 ($0.12/song, $0.06/30s clip)](https://genmagic.co/pay-as-you-go/lyria)
 - **Interactive Browser Templates:** [Seedance 2.5 Image-to-Video Ad](https://genmagic.co/n8n/workflows/seedance-image-to-video-ad), [Google Lyria 4 Song + Cover Art](https://genmagic.co/n8n/workflows/lyria-4-song-and-cover-art), and [all n8n workflows](https://genmagic.co/n8n)
 - **Unified OpenAI-compatible API:** [Pay-as-you-go AI API](https://genmagic.co/pay-as-you-go-ai-api) (`GET https://genmagic.co/api/v1/models`)
