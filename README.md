@@ -1,6 +1,6 @@
 # GenMagic n8n Video Workflows (Production Templates)
 
-5 production-grade, multi-node **n8n** workflow JSON templates for automated AI video generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node.
+6 production-grade, multi-node **n8n** workflow JSON templates for automated AI video generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node.
 
 Every workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20s` -> `Video > Get` -> `IF completed / failed`) so renders never time out an n8n worker, uploads finished MP4s to Google Drive, logs exact `cost_usd` and `balance_usd` to Google Sheets, and alerts on failed renders (failed renders are never billed).
 
@@ -13,6 +13,7 @@ Every workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20
 | `workflows/03-real-estate-listing-tour-veo31.json` | Listing Photos -> Walkthrough Tour | `google/veo-3.1-lite` (1080p, 6s, audio) | ~$0.45 |
 | `workflows/04-consistent-character-series-happywan.json` | Consistent-Character Episodes | `alibaba/happywan` (720p, 8s, references, audio) | ~$1.20 |
 | `workflows/05-rss-news-to-vertical-video-grok.json` | RSS News -> Daily 9:16 Shorts | `x-ai/grok-imagine-video-1.5-lite` (720p, 5s, audio) | ~$0.23 |
+| `workflows/06-lyria-4-song-and-cover-art.json` | Song Brief -> Full Track + Cover Art | `google/lyria-4` (full song) + Auto Image | ~$0.22 |
 
 ## Quick Start (2 Minutes)
 
