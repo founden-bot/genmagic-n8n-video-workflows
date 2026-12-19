@@ -72,3 +72,17 @@ One non-expiring GenMagic balance ($0.50 free verified starter credit, top-ups f
 - **Music:** [Google Lyria 4 ($0.15/song) & Lyria 3 ($0.12/song, $0.06/30s clip)](https://genmagic.co/pay-as-you-go/lyria)
 - **Interactive Browser Templates:** [Seedance 2.5 Image-to-Video Ad](https://genmagic.co/n8n/workflows/seedance-image-to-video-ad), [Google Lyria 4 Song + Cover Art](https://genmagic.co/n8n/workflows/lyria-4-song-and-cover-art), and [all n8n workflows](https://genmagic.co/n8n)
 - **Unified OpenAI-compatible API:** [Pay-as-you-go AI API](https://genmagic.co/pay-as-you-go-ai-api) (`GET https://genmagic.co/api/v1/models`)
+
+## Plans & Agency/Team Billing
+
+Every model runs on one balance (pay-as-you-go top-ups from $5 that never expire, or Monthly & Annual API/Studio plans):
+
+| Plan | Monthly | Annual (2 months free, 12 months upfront) | Perks |
+| --- | --- | --- | --- |
+| **Pro** | $18/mo ($20 credit) | $180/yr ($216 upfront credit) | +12% Auto Top-Up refills, VAT/tax-ID invoices |
+| **Studio** | $49/mo ($55 credit) | **$490/yr ($588 upfront credit)** | Zero monthly reset on annual pool, up to 25 free team seats |
+| **Team & Agency** | $149/mo ($167 credit) | **$1,490/yr ($1,788 upfront credit)** | Zero monthly reset on annual pool, up to 25 free team seats, white-label API |
+
+- **Agencies & production studios:** [genmagic.co/agencies](https://genmagic.co/agencies)
+- **White-label AI video & image API (unbranded outputs, `X-Cost-Cents` per-call headers):** [genmagic.co/white-label-ai-video-api](https://genmagic.co/white-label-ai-video-api)
+- **Claude & Gemini Agent SDKs:** `npm install claude-agent-sdk-genmagic google-adk-genmagic` / `pip install google-adk-genmagic`
