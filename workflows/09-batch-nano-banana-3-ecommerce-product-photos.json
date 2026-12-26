@@ -1,0 +1,292 @@
+{
+  "name": "Batch E-Commerce Product Photography (GenMagic Batch API + Nano Banana 3)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Batch E-Commerce Product Photos (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Uses `google/gemini-nano-banana-3` ($0.058/image) or swap one string to `openai/gpt-image-2.6-sunburst` or `black-forest-labs/flux-3-1-image`.\n4. Step 1 dry-run prices the entire SKU batch for $0 (`Estimate Only = true`); Step 2 renders up to 12 images PAYG or 100 images on monthly plans.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-batch-setup",
+      "name": "Setup & Batch Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trig-manual-batch",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace these sample SKUs with rows from Shopify, WooCommerce, Airtable, or Google Sheets.\nconst items = [\n  {\n    custom_id: \"sku-matcha-hero\",\n    prompt: \"Commercial studio product photo of a matte ceramic matcha tin beside a bamboo whisk on pale travertine stone, soft morning window light, crisp shadows, editorial photography\",\n  },\n  {\n    custom_id: \"sku-flask-lifestyle\",\n    prompt: \"Editorial lifestyle product photo of a sage insulated steel water bottle on a weathered oak desk beside an open notebook and sunlit window, 50mm lens\",\n  },\n  {\n    custom_id: \"sku-serum-clean\",\n    prompt: \"Minimalist amber glass botanical serum dropper bottle resting on wet dark slate with warm golden rim light and subtle water droplets, commercial packshot\",\n  },\n];\nreturn [{ json: { batchName: \"Product Photos Batch\", maxTotalCents: 150, itemsJson: JSON.stringify(items) } }];"
+      },
+      "id": "code-prepare-skus",
+      "name": "Prepare Product Batch Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "image",
+        "itemsJson": "={{ $json.itemsJson }}",
+        "estimateOnly": true,
+        "options": {
+          "aspect_ratio": "1:1",
+          "max_total_cents": "={{ $json.maxTotalCents }}"
+        },
+        "batchImageModel": "google/gemini-nano-banana-3"
+      },
+      "id": "genmagic-batch-estimate",
+      "name": "GenMagic: Price Batch First",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        480,
+        140
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.covered }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-balance-covered",
+      "name": "Balance Covers Batch?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "image",
+        "itemsJson": "={{ $('Prepare Product Batch Items').item.json.itemsJson }}",
+        "estimateOnly": false,
+        "waitForCompletion": false,
+        "options": {
+          "name": "={{ $(\"Prepare Product Batch Items\").item.json.batchName }}",
+          "aspect_ratio": "1:1",
+          "max_total_cents": "={{ $(\"Prepare Product Batch Items\").item.json.maxTotalCents }}"
+        },
+        "batchImageModel": "google/gemini-nano-banana-3"
+      },
+      "id": "genmagic-batch-start",
+      "name": "GenMagic: Start Image Batch",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        980,
+        60
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "wait-batch-poll",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "get",
+        "batchId": "={{ $json.id }}"
+      },
+      "id": "genmagic-batch-get",
+      "name": "GenMagic: Get Batch Status",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        60
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equals",
+              "value2": "in_progress"
+            }
+          ]
+        }
+      },
+      "id": "if-batch-still-running",
+      "name": "Still In Progress?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1700,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Emit one n8n item per finished video clip with its SKU custom_id and hosted MP4 URL.\nconst batch = $input.first().json;\nconst items = Array.isArray(batch.items) ? batch.items : [];\nreturn items.map((item) => ({\n  json: {\n    batch_id: batch.id,\n    batch_status: batch.status,\n    batch_cost_cents: batch.cost_cents,\n    custom_id: item.custom_id ?? null,\n    item_status: item.status,\n    image_url: item.url ?? null,\n    error: item.error ?? null,\n  },\n}));"
+      },
+      "id": "code-expand-results",
+      "name": "Expand Finished Images",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1960,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Product Batch Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Product Batch Items": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Price Batch First",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Price Batch First": {
+      "main": [
+        [
+          {
+            "node": "Balance Covers Batch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Balance Covers Batch?": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Start Image Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Get Batch Status": {
+      "main": [
+        [
+          {
+            "node": "Still In Progress?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still In Progress?": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Expand Finished Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Start Image Batch": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Get Batch Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
