@@ -1,6 +1,6 @@
 # GenMagic n8n Video Workflows (Production Templates)
 
-7 production-grade, multi-node **n8n** workflow JSON templates for automated AI video, batch product reels, and music generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node (`v0.2.0+`).
+9 production-grade, multi-node **n8n** workflow JSON templates for automated AI video, batch product reels, and music generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node (`v0.2.0+`).
 
 Every single-clip workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20s` -> `Video > Get` -> `IF completed / failed`) so renders never time out an n8n worker, uploads finished MP4s to Google Drive, logs exact `cost_usd` and `balance_usd` to Google Sheets, and alerts on failed renders (failed renders are never billed). Workflow `07` uses the **Batch** resource (`n8n-nodes-genmagic@0.2.0`) to price (`Estimate Only`) and render up to **12 clips per batch on pay-as-you-go** (or **up to 100 clips per batch on any monthly plan**) in one request.
 
@@ -15,6 +15,8 @@ Every single-clip workflow uses **async polling** (`Wait for Completion = false`
 | `workflows/05-rss-news-to-vertical-video-grok.json` | RSS News -> Daily 9:16 Shorts | `meta/muse-video-2` or `alibaba/wan-3.0` (5s, audio) | $0.23 ($0.045/s) |
 | `workflows/06-lyria-4-song-and-cover-art.json` | Song Brief -> Full Track + Cover Art | `google/lyria-4` (full song) + Auto Image | $0.15/song + image |
 | `workflows/07-batch-ecommerce-product-reels-wan3.json` | **Batch Product Catalog -> 9:16 Video Reels** (`Batch > Create` + `Estimate Only` + `Batch > Get`) | `alibaba/wan-3.0` (720p, 5s, audio) | $0.45/clip ($0.23 at 480p) |
+| `workflows/08-batch-kling-45-muse-video-2-ugc-reels.json` | **Batch Spoken UGC & Product Reels** (`Estimate Only` + `max_total_cents` spend cap) | `meta/muse-video-2` (720p, 5s, audio) / `kwaivgi/kling-v4.5-preview` | $0.23/clip ($0.045/s) |
+| `workflows/09-batch-nano-banana-3-ecommerce-product-photos.json` | **Batch E-Commerce Product Photos** (`Estimate Only` + `max_total_cents` spend cap) | `google/gemini-nano-banana-3` (1:1) | $0.058/image |
 
 ## Quick Start (2 Minutes)
 
