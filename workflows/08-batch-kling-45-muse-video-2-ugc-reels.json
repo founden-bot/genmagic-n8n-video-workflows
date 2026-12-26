@@ -1,0 +1,300 @@
+{
+  "name": "Batch Spoken UGC & Product Video Reels (GenMagic Batch API + Meta Muse Video 2 / Kling 4.5)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Batch Spoken UGC & Product Reels (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Uses `meta/muse-video-2` ($0.045/s 720p with native dialogue & sound) or swap one string to `kwaivgi/kling-v4.5-preview` ($0.0672/s).\n4. Step 1 prices the whole batch with `Estimate Only = true` and `max_total_cents` ($0); Step 2 launches up to 12 clips PAYG or 100 clips on monthly plans.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-batch-setup",
+      "name": "Setup & Batch Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trig-manual-batch",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace these sample ad hooks with rows from Google Sheets, Airtable, or Shopify.\nconst items = [\n  {\n    custom_id: \"ugc-hook-01\",\n    prompt: \"Handheld smartphone UGC shot in a bright sunlit kitchen: a creator holds up a frosted glass serum bottle, smiles naturally at the camera and says: \\\"Three drops every morning replaced half my shelf.\\\" Crisp natural room acoustics.\",\n  },\n  {\n    custom_id: \"ugc-hook-02\",\n    prompt: \"Close-up cinematic tabletop reveal of a brushed matte-black espresso machine pouring golden crema in warm morning window light, gentle espresso machine hiss and soft cafe ambience.\",\n  },\n  {\n    custom_id: \"ugc-hook-03\",\n    prompt: \"Creator unboxing a minimalist ceramic matcha starter kit on an oak desk, pouring bright green matcha over ice, upbeat conversational voiceover: \\\"Here is why we switched our afternoon coffee.\\\"\",\n  },\n];\nreturn [{ json: { batchName: \"UGC Reels Batch\", maxTotalCents: 300, itemsJson: JSON.stringify(items) } }];"
+      },
+      "id": "code-prepare-skus",
+      "name": "Prepare Product Batch Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "itemsJson": "={{ $json.itemsJson }}",
+        "batchVideoModel": "meta/muse-video-2",
+        "estimateOnly": true,
+        "options": {
+          "aspect_ratio": "9:16",
+          "duration": 5,
+          "resolution": "720p",
+          "generate_audio": true,
+          "style": "Clean studio product cinematography, steady camera, natural reflections",
+          "max_total_cents": "={{ $json.maxTotalCents }}"
+        }
+      },
+      "id": "genmagic-batch-estimate",
+      "name": "GenMagic: Price Batch First",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        480,
+        140
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.covered }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-balance-covered",
+      "name": "Balance Covers Batch?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "itemsJson": "={{ $('Prepare Product Batch Items').item.json.itemsJson }}",
+        "batchVideoModel": "meta/muse-video-2",
+        "estimateOnly": false,
+        "waitForCompletion": false,
+        "options": {
+          "name": "={{ $('Prepare Product Batch Items').item.json.batchName }}",
+          "aspect_ratio": "9:16",
+          "duration": 5,
+          "resolution": "720p",
+          "generate_audio": true,
+          "style": "Clean studio product cinematography, steady camera, natural reflections",
+          "max_total_cents": "={{ $('Prepare Product Batch Items').item.json.maxTotalCents }}"
+        }
+      },
+      "id": "genmagic-batch-start",
+      "name": "GenMagic: Start Video Batch",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        980,
+        60
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "wait-batch-poll",
+      "name": "Wait 30s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "batch",
+        "operation": "get",
+        "batchId": "={{ $json.id }}"
+      },
+      "id": "genmagic-batch-get",
+      "name": "GenMagic: Get Batch Status",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        60
+      ],
+      "credentials": {
+        "genMagicApi": {
+          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL_ID",
+          "name": "GenMagic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equals",
+              "value2": "in_progress"
+            }
+          ]
+        }
+      },
+      "id": "if-batch-still-running",
+      "name": "Still In Progress?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1700,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Emit one n8n item per finished video clip with its SKU custom_id and hosted MP4 URL.\nconst batch = $input.first().json;\nconst items = Array.isArray(batch.items) ? batch.items : [];\nreturn items.map((item) => ({\n  json: {\n    batch_id: batch.id,\n    batch_status: batch.status,\n    batch_cost_cents: batch.cost_cents,\n    custom_id: item.custom_id ?? null,\n    item_status: item.status,\n    video_url: item.url ?? null,\n    error: item.error ?? null,\n  },\n}));"
+      },
+      "id": "code-expand-results",
+      "name": "Expand Finished Clips",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1960,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Product Batch Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Product Batch Items": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Price Batch First",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Price Batch First": {
+      "main": [
+        [
+          {
+            "node": "Balance Covers Batch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Balance Covers Batch?": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Start Video Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Start Video Batch": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "GenMagic: Get Batch Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenMagic: Get Batch Status": {
+      "main": [
+        [
+          {
+            "node": "Still In Progress?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still In Progress?": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Expand Finished Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
