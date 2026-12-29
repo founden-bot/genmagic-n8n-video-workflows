@@ -1,240 +1,249 @@
 {
-  "name": "Shopify Product Photo to UGC Video Ad Variants (Seedance 2.5 Flash)",
+  "name": "Create three product video variations from a Shopify photo with GenMagic and Drive",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Shopify Product -> UGC Video Ads (Seedance 2.5 Flash)\nReceive a Shopify product webhook, generate lifestyle UGC opening frames with Nano Banana 2.1, render vertical 9:16 ads with Seedance 2.5 Flash + sound, upload to Drive, and log per-clip cost to Sheets.",
-        "height": 340,
-        "width": 420,
-        "color": 4
-      },
-      "id": "sticky-setup-shopify-ugc",
-      "name": "Setup & Pricing Guide",
+      "id": "f8612343-819b-5fba-a9ae-94eaed8223dc",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Create three product video variations from a Shopify photo with GenMagic and Drive\n\n### How it works\n1. Shopify supplies the new product ID and the original photo. The workflow pairs that photo with three camera moves.\n2. The workflow prices every shot together and stops here unless rendering is enabled.\n3. A funded batch under the limit produces separate MP4s for Drive and a cost log in Sheets.\n\n### Setup steps\n- [ ] Connect your Shopify store in **When Shopify adds a product**. Create a test product with a public product photo. Products without a photo stop before pricing.\n- [ ] Install the verified GenMagic node with Batch support (0.2.0 or later). Add your [GenMagic API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-shopify) to the three GenMagic steps.\n- [ ] Connect Drive and Sheets. Choose the destination folder and a Clips tab. Name the columns batch_id, shot, job_id, model, cost_usd, drive_file, in that order.\n- [ ] Run a test and open **Quote the batch**. Only after checking the cost, edit **Prepare product shots**, set the limit in cents and switch render to true. Each trigger can then spend credit. Keep execution data private.\n\n### Customization\nEdit the camera directions in **Prepare product shots**. Keep just one direction for a single test clip. Each new product event can start another paid run once enabled.",
+        "width": 600,
+        "height": 1040
+      },
       "typeVersion": 1,
       "position": [
-        -260,
-        -240
+        -660,
+        0
       ]
     },
     {
-      "parameters": {
-        "content": "## Polling & Error Handling\n`Wait for Completion` is off so long renders never time out an n8n worker. The loop polls `Video > Get` every 20 seconds until `status === 'completed'`, logs cost to Sheets, and uploads binary MP4 to Drive.",
-        "height": 220,
-        "width": 360,
-        "color": 5
-      },
-      "id": "sticky-poll-shopify-ugc",
-      "name": "Async Polling Loop",
+      "id": "86d86f68-fbab-56ca-a69e-72c03ffb99be",
+      "name": "Sticky Note 1",
       "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        860,
-        -240
-      ]
-    },
-    {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "genmagic-shopify-ugc",
-        "options": {}
+        "content": "## Watch for new products\n\nShopify sends each product creation event through its own trigger. Use a test product with an image, then check the three proposed camera moves.",
+        "color": 7,
+        "width": 410,
+        "height": 390
       },
-      "id": "trig-shopify",
-      "name": "Shopify Product Webhook",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
+      "typeVersion": 1,
       "position": [
         0,
-        120
+        0
       ]
     },
     {
+      "id": "9f24b57b-bb5f-5fcc-8333-dda8f399fead",
+      "name": "Sticky Note 2",
+      "type": "n8n-nodes-base.stickyNote",
       "parameters": {
-        "resource": "text",
-        "operation": "generate",
-        "textModel": "auto",
-        "prompt": "={{ 'Write a concise 3-shot visual video brief JSON array [{scene, visual_prompt, voice_line}] for: ' + ($json.topic || $json.product_name || $json.title || 'modern espresso machine') }}"
+        "content": "## Prepare the shot list\n\nCheck the items before enabling production. Leave render set to false for an estimate only. The limit applies to one run, so review how often this trigger fires.",
+        "color": 7,
+        "width": 410,
+        "height": 390
       },
-      "id": "gm-script-shopify-ugc",
-      "name": "GenMagic Scriptwriter",
-      "type": "n8n-nodes-genmagic.genMagic",
       "typeVersion": 1,
       "position": [
-        240,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
+        470,
+        0
+      ]
     },
     {
+      "id": "c9936ec2-db5c-58f9-953a-76447b99c6d0",
+      "name": "Sticky Note 3",
+      "type": "n8n-nodes-base.stickyNote",
       "parameters": {
-        "jsCode": "const raw = $input.first().json.text || $input.first().json.output || '';\nlet scenes = [];\ntry {\n  const m = raw.match(/\\[[\\s\\S]*\\]/);\n  scenes = JSON.parse(m ? m[0] : raw);\n} catch {\n  scenes = [{\n    scene: 1,\n    visual_prompt: 'Close-up cinematic shot with natural lighting and steady dolly motion',\n    voice_line: 'Here is a quick look at what makes this stand out.'\n  }];\n}\nreturn scenes.slice(0, 3).map((s, i) => ({\n  json: {\n    scene: i + 1,\n    keyframe_prompt: `Photorealistic 9:16 keyframe still: ${s.visual_prompt}`,\n    video_prompt: `${s.visual_prompt}. Smooth cinematic motion. Spoken line: \"${s.voice_line || ''}\"`\n  }\n}));"
+        "content": "## Check credit before rendering\n\nRead estimated_total_cents in the quote. The next step ends the test here. In production, insufficient credit or a price above your limit stops the run before submission.",
+        "color": 7,
+        "width": 520,
+        "height": 390
       },
-      "id": "code-parse-shopify-ugc",
-      "name": "Parse Scenes & Prompts",
+      "typeVersion": 1,
+      "position": [
+        940,
+        0
+      ]
+    },
+    {
+      "id": "f16a93d1-2660-5020-98ef-80531dbfb62f",
+      "name": "Sticky Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Render one priced batch\n\nWait up to ten minutes. If a batch pauses or runs longer, use its ID in Batch > Get to resume checking. Starting again creates a second order.",
+        "color": 7,
+        "width": 410,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        1520,
+        0
+      ]
+    },
+    {
+      "id": "4128cd84-4e54-5825-b385-97047228f095",
+      "name": "Sticky Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Fetch the finished clips\n\nSplit completed shots by name and fetch the corresponding MP4 files. A missing or failed shot stops automatic export so you can inspect the original batch.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        1990,
+        0
+      ]
+    },
+    {
+      "id": "bff5ef9d-cfe7-505e-a80d-6399fbcfec40",
+      "name": "Sticky Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Archive clips and costs\n\nChoose your own Drive folder and Clips tab. Each row keeps the shot name, job, model, individual cost in dollars and a link to the saved file.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        2570,
+        0
+      ]
+    },
+    {
+      "id": "37bc0d7e-5291-5d23-b8b4-c086792578f0",
+      "name": "When Shopify adds a product",
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "parameters": {
+        "authentication": "accessToken",
+        "topic": "products/create"
+      },
+      "typeVersion": 1,
+      "position": [
+        155,
+        160
+      ]
+    },
+    {
+      "id": "4aa2e6c4-0a91-5c6b-a29b-bb1524dbb333",
+      "name": "Prepare product shots",
       "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const render = false; // Switch to true only after checking the price and the trigger.\nconst limit = 150; // Maximum US cents per batch. Choose your own limit.\nconst product = $input.first().json;\nconst image = product.image?.src || product.images?.[0]?.src;\nif (!product.id || !image || !/^https:\\/\\//i.test(image)) throw new Error('Add a public HTTPS product photo first.');\nconst moves = ['Slow close-up on the material', 'Slide gently to the right', 'Pull back to reveal the scene'];\nconst items = moves.map((move,i) => ({\n  image, custom_id: 'sku-' + product.id + '-' + (i+1),\n  prompt: move + '. Natural handheld product footage. Preserve the product, its proportions and its label. No overlay or added text.'\n}));\nif (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Enter a positive limit in cents.');\nreturn [{json:{items,render,limit}}];"
+      },
       "typeVersion": 2,
       "position": [
-        460,
-        120
+        625,
+        160
       ]
     },
     {
-      "parameters": {
-        "resource": "image",
-        "operation": "generate",
-        "imageModel": "google/gemini-nano-banana-2.1",
-        "prompt": "={{ $json.keyframe_prompt }}"
-      },
-      "id": "gm-image-shopify-ugc",
-      "name": "GenMagic Opening Keyframe",
+      "id": "6d39e463-4f91-5b81-8407-188f867eedfa",
+      "name": "Quote the batch",
       "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
-      "position": [
-        680,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
       "parameters": {
-        "resource": "video",
-        "operation": "generate",
-        "videoModel": "bytedance/seedance-2.5-flash",
-        "prompt": "={{ $json.video_prompt }}",
-        "waitForCompletion": false,
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "batchVideoModel": "bytedance/seedance-2.6-flash",
+        "itemsJson": "={{ JSON.stringify($json.items) }}",
+        "estimateOnly": true,
         "options": {
           "aspect_ratio": "9:16",
           "duration": 5,
           "resolution": "720p",
-          "generate_audio": true,
-          "openingImageField": "data"
+          "generate_audio": false,
+          "name": "Studio cuts / shopify"
         }
       },
-      "id": "gm-vid-start-shopify-ugc",
-      "name": "GenMagic Start Video",
-      "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
-        900,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "amount": 20,
-        "unit": "seconds"
-      },
-      "id": "wait-shopify-ugc",
-      "name": "Wait 20s",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        1120,
-        120
+        1030,
+        160
       ]
     },
     {
+      "id": "f29da9ef-756e-5799-a63a-feb7b7816295",
+      "name": "Check the spending limit",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const quote = $input.first().json;\nconst plan = $('Prepare product shots').first().json;\nconst price = quote.estimated_total_cents;\nif (quote.object !== 'batch.estimate' || !Number.isFinite(price) || price <= 0 || quote.items !== plan.items.length)\n  throw new Error('Incomplete estimate. Nothing submitted.');\nif (plan.render !== true) return [];\nif (quote.covered !== true || price > plan.limit)\n  throw new Error('Check the estimate, available balance and per-run limit. Nothing submitted.');\nreturn [{json:{items:plan.items,approved:Math.min(plan.limit,Math.ceil(price))}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        1270,
+        160
+      ]
+    },
+    {
+      "id": "073bb900-053d-5f4d-9e3f-7f26cfb84c42",
+      "name": "Render approved shots",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "batchVideoModel": "bytedance/seedance-2.6-flash",
+        "itemsJson": "={{ JSON.stringify($json.items) }}",
+        "estimateOnly": false,
+        "options": {
+          "aspect_ratio": "9:16",
+          "duration": 5,
+          "resolution": "720p",
+          "generate_audio": false,
+          "name": "Studio cuts / shopify",
+          "max_total_cents": "={{ $json.approved }}"
+        },
+        "waitForCompletion": true,
+        "maxWaitTime": 600
+      },
+      "typeVersion": 2,
+      "position": [
+        1675,
+        160
+      ]
+    },
+    {
+      "id": "93c07511-d69d-5415-9603-96670aac29a4",
+      "name": "List completed shots",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const b = $input.first().json;\nif (b.status !== 'completed' || !Array.isArray(b.items) || b.items.length !== b.counts?.total || b.items.some(i=>i.status !== 'completed' || !i.video_id))\n  throw new Error('Review batch ' + b.id + ' in GenMagic. Save ready clips and check outstanding shots before retrying.');\nreturn b.items.map(i=>({json:{job:i.video_id,shot:i.custom_id,batch:b.id},pairedItem:{item:0}}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        2080,
+        160
+      ]
+    },
+    {
+      "id": "cf663844-1da5-52b8-8de2-de69fcf11c6c",
+      "name": "Fetch each clip",
+      "type": "n8n-nodes-genmagic.genMagic",
       "parameters": {
         "resource": "video",
         "operation": "get",
-        "videoId": "={{ $json.id }}"
+        "videoId": "={{ $json.job }}",
+        "downloadFile": true,
+        "binaryPropertyName": "data"
       },
-      "id": "gm-vid-get-shopify-ugc",
-      "name": "GenMagic Check Video",
-      "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
-      "position": [
-        1340,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "c-done",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "completed",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "if-done-shopify-ugc",
-      "name": "Is Video Ready?",
-      "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1560,
-        120
+        2320,
+        160
       ]
     },
     {
+      "id": "df4ffc82-2d3c-5bce-8bb2-a28c32fdad4c",
+      "name": "Save MP4 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "c-fail",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "failed",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "if-fail-shopify-ugc",
-      "name": "Did Render Fail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [
-        1560,
-        340
-      ]
-    },
-    {
-      "parameters": {
-        "name": "={{ 'shopify-ugc-' + $json.id + '.mp4' }}",
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ $('List completed shots').item.json.shot + '-' + $json.id + '.mp4' }}",
+        "inputDataFieldName": "data",
         "driveId": {
           "__rl": true,
           "mode": "list",
@@ -244,18 +253,19 @@
           "__rl": true,
           "mode": "id",
           "value": "REPLACE_WITH_DRIVE_FOLDER_ID"
-        }
+        },
+        "options": {}
       },
-      "id": "gdrive-shopify-ugc",
-      "name": "Upload MP4 to Google Drive",
-      "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1820,
-        60
+        2660,
+        160
       ]
     },
     {
+      "id": "d9b12a96-9ecf-5dc7-92ed-0db7b0cb808f",
+      "name": "Log each clip",
+      "type": "n8n-nodes-base.googleSheets",
       "parameters": {
         "operation": "append",
         "documentId": {
@@ -266,164 +276,168 @@
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "UGCLedger"
+          "value": "Clips"
         },
+        "options": {},
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "job_id": "={{ $('GenMagic Check Video').item.json.id }}",
-            "model": "={{ $('GenMagic Check Video').item.json.model }}",
-            "video_url": "={{ $('GenMagic Check Video').item.json.url }}",
-            "cost_usd": "={{ $('GenMagic Check Video').item.json.cost_usd }}",
-            "balance_usd": "={{ $('GenMagic Check Video').item.json.balance_usd }}",
-            "drive_file": "={{ $json.webViewLink }}"
-          }
+            "batch_id": "={{ $('List completed shots').item.json.batch }}",
+            "shot": "={{ $('List completed shots').item.json.shot }}",
+            "job_id": "={{ $('Fetch each clip').item.json.id }}",
+            "model": "={{ $('Fetch each clip').item.json.model }}",
+            "cost_usd": "={{ $('Fetch each clip').item.json.cost_usd }}",
+            "drive_file": "={{ 'https://drive.google.com/file/d/' + $json.id + '/view' }}"
+          },
+          "schema": [
+            {
+              "id": "batch_id",
+              "displayName": "batch_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shot",
+              "displayName": "shot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive_file",
+              "displayName": "drive_file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": []
         }
       },
-      "id": "sheets-shopify-ugc",
-      "name": "Log Clip & Cost to Sheets",
-      "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2060,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $env.ALERT_EMAIL || 'ops@example.com' }}",
-        "subject": "GenMagic Video Render Failed (shopify-ugc)",
-        "message": "={{ 'Render failed (not billed). Job ID: ' + $json.id + ' Error: ' + ($json.error || 'unknown') }}"
-      },
-      "id": "fail-notify-shopify-ugc",
-      "name": "Notify Render Failure",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        1820,
-        340
+        2900,
+        160
       ]
     }
   ],
   "connections": {
-    "Shopify Product Webhook": {
+    "When Shopify adds a product": {
       "main": [
         [
           {
-            "node": "GenMagic Scriptwriter",
+            "node": "Prepare product shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Scriptwriter": {
+    "Prepare product shots": {
       "main": [
         [
           {
-            "node": "Parse Scenes & Prompts",
+            "node": "Quote the batch",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Parse Scenes & Prompts": {
+    "Quote the batch": {
       "main": [
         [
           {
-            "node": "GenMagic Opening Keyframe",
+            "node": "Check the spending limit",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Opening Keyframe": {
+    "Check the spending limit": {
       "main": [
         [
           {
-            "node": "GenMagic Start Video",
+            "node": "Render approved shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Start Video": {
+    "Render approved shots": {
       "main": [
         [
           {
-            "node": "Wait 20s",
+            "node": "List completed shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait 20s": {
+    "List completed shots": {
       "main": [
         [
           {
-            "node": "GenMagic Check Video",
+            "node": "Fetch each clip",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Check Video": {
+    "Fetch each clip": {
       "main": [
         [
           {
-            "node": "Is Video Ready?",
+            "node": "Save MP4 to Drive",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Video Ready?": {
+    "Save MP4 to Drive": {
       "main": [
         [
           {
-            "node": "Upload MP4 to Google Drive",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Did Render Fail?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Did Render Fail?": {
-      "main": [
-        [
-          {
-            "node": "Notify Render Failure",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait 20s",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Upload MP4 to Google Drive": {
-      "main": [
-        [
-          {
-            "node": "Log Clip & Cost to Sheets",
+            "node": "Log each clip",
             "type": "main",
             "index": 0
           }
@@ -434,8 +448,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": false
   }
 }

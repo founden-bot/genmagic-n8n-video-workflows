@@ -1,245 +1,280 @@
 {
-  "name": "Faceless YouTube Shorts Multi-Scene Pipeline (Veo 3.1 Lite + Native Audio)",
+  "name": "Create daily vertical clips from a Google Sheets shot list with GenMagic and Drive",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Faceless YouTube Shorts (Veo 3.1 Lite)\n1. Install verified community node `n8n-nodes-genmagic`.\n2. Get an API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, pay-as-you-go from $5).\n3. Cost: ~$0.27 per 6s 720p Veo 3.1 Lite clip with native audio.",
-        "height": 340,
-        "width": 420,
-        "color": 4
-      },
-      "id": "sticky-setup-faceless-shorts",
-      "name": "Setup & Pricing Guide",
+      "id": "9b31cecd-9378-5ac5-baeb-97c3bb9e0d64",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Create daily vertical clips from a Google Sheets shot list with GenMagic and Drive\n\n### How it works\n1. Once a day the workflow reads the Shots tab and selects only rows dated today. A day without rows ends there.\n2. The workflow prices every shot together and stops here unless rendering is enabled.\n3. A funded batch under the limit produces separate MP4s for Drive and a cost log in Sheets.\n\n### Setup steps\n- [ ] Connect Google Sheets. Create a **Shots** tab with plain text columns day, shot and prompt. Use dates like 2027-01-15 in the workflow timezone. Enter one row per shot, with unique short names.\n- [ ] Install the verified GenMagic node with Batch support (0.2.0 or later). Add your [GenMagic API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-shorts) to the three GenMagic steps.\n- [ ] Connect Drive and Sheets. Choose the destination folder and a Clips tab. Name the columns batch_id, shot, job_id, model, cost_usd, drive_file, in that order.\n- [ ] Run a test and open **Quote the batch**. Only after checking the cost, edit **Prepare daily shots**, set the limit in cents and switch render to true. Each trigger can then spend credit. Keep execution data private.\n\n### Customization\nChange the time in **Daily schedule** and review the workflow timezone. Remove processed rows before a manual rerun on the same day. Assemble the clips in your editor.",
+        "width": 600,
+        "height": 1040
+      },
       "typeVersion": 1,
       "position": [
-        -260,
-        -240
+        -660,
+        0
       ]
     },
     {
-      "parameters": {
-        "content": "## Polling & Error Handling\n`Wait for Completion` is off so long renders never time out an n8n worker. The loop polls `Video > Get` every 20 seconds until `status === 'completed'`, logs cost to Sheets, and uploads binary MP4 to Drive.",
-        "height": 220,
-        "width": 360,
-        "color": 5
-      },
-      "id": "sticky-poll-faceless-shorts",
-      "name": "Async Polling Loop",
+      "id": "30190b7a-fc9e-5e91-92b7-e8659f71c2d9",
+      "name": "Sticky Note 1",
       "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Read the production calendar\n\nAt 9 am in the workflow timezone, read the Shots tab. Format the day column as plain text in YYYY-MM-DD format.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
       "typeVersion": 1,
       "position": [
-        860,
-        -240
+        0,
+        0
       ]
     },
     {
+      "id": "8ac7ec38-f1fd-5b33-b908-b211517a594d",
+      "name": "Sticky Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Prepare the shot list\n\nCheck the items before enabling production. Leave render set to false for an estimate only. The limit applies to one run, so review how often this trigger fires.",
+        "color": 7,
+        "width": 410,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        580,
+        0
+      ]
+    },
+    {
+      "id": "a674107a-a957-57d1-a71a-0867a02cbe6a",
+      "name": "Sticky Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Check credit before rendering\n\nRead estimated_total_cents in the quote. The next step ends the test here. In production, insufficient credit or a price above your limit stops the run before submission.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        1050,
+        0
+      ]
+    },
+    {
+      "id": "0b3297af-4f58-5bbd-a0fb-66f6dc60360f",
+      "name": "Sticky Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Render one priced batch\n\nWait up to ten minutes. If a batch pauses or runs longer, use its ID in Batch > Get to resume checking. Starting again creates a second order.",
+        "color": 7,
+        "width": 410,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        1630,
+        0
+      ]
+    },
+    {
+      "id": "df131fc7-52e5-5642-b218-b88ba3819803",
+      "name": "Sticky Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Fetch the finished clips\n\nSplit completed shots by name and fetch the corresponding MP4 files. A missing or failed shot stops automatic export so you can inspect the original batch.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        2100,
+        0
+      ]
+    },
+    {
+      "id": "817af69b-ac41-5b78-bcc3-9944b690bf94",
+      "name": "Sticky Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Archive clips and costs\n\nChoose your own Drive folder and Clips tab. Each row keeps the shot name, job, model, individual cost in dollars and a link to the saved file.",
+        "color": 7,
+        "width": 520,
+        "height": 390
+      },
+      "typeVersion": 1,
+      "position": [
+        2680,
+        0
+      ]
+    },
+    {
+      "id": "69f02301-4449-5ec7-8668-e01684169fbf",
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
       "parameters": {
         "rule": {
           "interval": [
             {
-              "field": "hours",
-              "hoursInterval": 24
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
             }
           ]
         }
       },
-      "id": "trig-shorts",
-      "name": "Daily Schedule Trigger",
-      "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        120
+        90,
+        160
       ]
     },
     {
+      "id": "d9ec261f-5262-5220-a02b-5e1129c9168b",
+      "name": "Read shot calendar",
+      "type": "n8n-nodes-base.googleSheets",
       "parameters": {
-        "resource": "text",
-        "operation": "generate",
-        "textModel": "auto",
-        "prompt": "={{ 'Write a concise 3-shot visual video brief JSON array [{scene, visual_prompt, voice_line}] for: ' + ($json.topic || $json.product_name || $json.title || 'modern espresso machine') }}"
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shots"
+        },
+        "options": {}
       },
-      "id": "gm-script-faceless-shorts",
-      "name": "GenMagic Scriptwriter",
-      "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
+      "typeVersion": 4.5,
       "position": [
-        240,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
+        330,
+        160
+      ]
     },
     {
-      "parameters": {
-        "jsCode": "const raw = $input.first().json.text || $input.first().json.output || '';\nlet scenes = [];\ntry {\n  const m = raw.match(/\\[[\\s\\S]*\\]/);\n  scenes = JSON.parse(m ? m[0] : raw);\n} catch {\n  scenes = [{\n    scene: 1,\n    visual_prompt: 'Close-up cinematic shot with natural lighting and steady dolly motion',\n    voice_line: 'Here is a quick look at what makes this stand out.'\n  }];\n}\nreturn scenes.slice(0, 3).map((s, i) => ({\n  json: {\n    scene: i + 1,\n    keyframe_prompt: `Photorealistic 9:16 keyframe still: ${s.visual_prompt}`,\n    video_prompt: `${s.visual_prompt}. Smooth cinematic motion. Spoken line: \"${s.voice_line || ''}\"`\n  }\n}));"
-      },
-      "id": "code-parse-faceless-shorts",
-      "name": "Parse Scenes & Prompts",
+      "id": "e5d364df-149f-5391-81ae-5da1f1d6043f",
+      "name": "Prepare daily shots",
       "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const render = false; // Switch to true only after checking the price and the trigger.\nconst limit = 150; // Maximum US cents per batch. Choose your own limit.\nconst today = $now.toFormat('yyyy-MM-dd');\nconst rows = $input.all().map(x=>x.json).filter(r=>String(r.day).trim()===today);\nif (!rows.length) return [];\nconst items = rows.map(r=>({custom_id:'short-' + today + '-' + String(r.shot||'').trim(),prompt:String(r.prompt||'').trim()}));\nif (items.length>12 || items.some(x=>!x.prompt || !/^[a-zA-Z0-9_-]{1,60}$/.test(x.custom_id) || x.custom_id.endsWith('-')) || new Set(items.map(x=>x.custom_id)).size!==items.length)\n  throw new Error('Use 1 to 12 complete shots for today with distinct short names made of letters, digits, hyphens or underscores.');\nif (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Enter a positive limit in cents.');\nreturn [{json:{items,render,limit}}];"
+      },
       "typeVersion": 2,
       "position": [
-        460,
-        120
+        735,
+        160
       ]
     },
     {
-      "parameters": {
-        "resource": "image",
-        "operation": "generate",
-        "imageModel": "google/gemini-nano-banana-2.1",
-        "prompt": "={{ $json.keyframe_prompt }}"
-      },
-      "id": "gm-image-faceless-shorts",
-      "name": "GenMagic Opening Keyframe",
+      "id": "c0dea1d7-b225-53e3-b5c6-c2583aed09f1",
+      "name": "Quote the batch",
       "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
-      "position": [
-        680,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
       "parameters": {
-        "resource": "video",
-        "operation": "generate",
-        "videoModel": "google/veo-3.1-lite",
-        "prompt": "={{ $json.video_prompt }}",
-        "waitForCompletion": false,
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "batchVideoModel": "google/veo-3.1-lite",
+        "itemsJson": "={{ JSON.stringify($json.items) }}",
+        "estimateOnly": true,
         "options": {
           "aspect_ratio": "9:16",
           "duration": 6,
           "resolution": "720p",
           "generate_audio": true,
-          "openingImageField": "data"
+          "name": "Studio cuts / shorts"
         }
       },
-      "id": "gm-vid-start-faceless-shorts",
-      "name": "GenMagic Start Video",
-      "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
-        900,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "amount": 20,
-        "unit": "seconds"
-      },
-      "id": "wait-faceless-shorts",
-      "name": "Wait 20s",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        1120,
-        120
+        1140,
+        160
       ]
     },
     {
+      "id": "f00bab82-b1ed-5dae-ba89-822b5d2158e7",
+      "name": "Check the spending limit",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const quote = $input.first().json;\nconst plan = $('Prepare daily shots').first().json;\nconst price = quote.estimated_total_cents;\nif (quote.object !== 'batch.estimate' || !Number.isFinite(price) || price <= 0 || quote.items !== plan.items.length)\n  throw new Error('Incomplete estimate. Nothing submitted.');\nif (plan.render !== true) return [];\nif (quote.covered !== true || price > plan.limit)\n  throw new Error('Check the estimate, available balance and per-run limit. Nothing submitted.');\nreturn [{json:{items:plan.items,approved:Math.min(plan.limit,Math.ceil(price))}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        1380,
+        160
+      ]
+    },
+    {
+      "id": "e70d41da-9063-552a-b134-0298afc0bfc7",
+      "name": "Render approved shots",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "batchVideoModel": "google/veo-3.1-lite",
+        "itemsJson": "={{ JSON.stringify($json.items) }}",
+        "estimateOnly": false,
+        "options": {
+          "aspect_ratio": "9:16",
+          "duration": 6,
+          "resolution": "720p",
+          "generate_audio": true,
+          "name": "Studio cuts / shorts",
+          "max_total_cents": "={{ $json.approved }}"
+        },
+        "waitForCompletion": true,
+        "maxWaitTime": 600
+      },
+      "typeVersion": 2,
+      "position": [
+        1785,
+        160
+      ]
+    },
+    {
+      "id": "5e0d24bb-1981-54f8-8bdb-b487379aa39e",
+      "name": "List completed shots",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const b = $input.first().json;\nif (b.status !== 'completed' || !Array.isArray(b.items) || b.items.length !== b.counts?.total || b.items.some(i=>i.status !== 'completed' || !i.video_id))\n  throw new Error('Review batch ' + b.id + ' in GenMagic. Save ready clips and check outstanding shots before retrying.');\nreturn b.items.map(i=>({json:{job:i.video_id,shot:i.custom_id,batch:b.id},pairedItem:{item:0}}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        2190,
+        160
+      ]
+    },
+    {
+      "id": "452061d4-a1c4-5768-b3b0-7921e4792866",
+      "name": "Fetch each clip",
+      "type": "n8n-nodes-genmagic.genMagic",
       "parameters": {
         "resource": "video",
         "operation": "get",
-        "videoId": "={{ $json.id }}"
+        "videoId": "={{ $json.job }}",
+        "downloadFile": true,
+        "binaryPropertyName": "data"
       },
-      "id": "gm-vid-get-faceless-shorts",
-      "name": "GenMagic Check Video",
-      "type": "n8n-nodes-genmagic.genMagic",
-      "typeVersion": 1,
-      "position": [
-        1340,
-        120
-      ],
-      "credentials": {
-        "genMagicApi": {
-          "id": "REPLACE_WITH_YOUR_GENMAGIC_CREDENTIAL",
-          "name": "GenMagic API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "c-done",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "completed",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "if-done-faceless-shorts",
-      "name": "Is Video Ready?",
-      "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1560,
-        120
+        2430,
+        160
       ]
     },
     {
+      "id": "827ee8a7-484e-53a0-a615-699df7a15a83",
+      "name": "Save MP4 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "c-fail",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "failed",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "if-fail-faceless-shorts",
-      "name": "Did Render Fail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [
-        1560,
-        340
-      ]
-    },
-    {
-      "parameters": {
-        "name": "={{ 'faceless-shorts-' + $json.id + '.mp4' }}",
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ $('List completed shots').item.json.shot + '-' + $json.id + '.mp4' }}",
+        "inputDataFieldName": "data",
         "driveId": {
           "__rl": true,
           "mode": "list",
@@ -249,18 +284,19 @@
           "__rl": true,
           "mode": "id",
           "value": "REPLACE_WITH_DRIVE_FOLDER_ID"
-        }
+        },
+        "options": {}
       },
-      "id": "gdrive-faceless-shorts",
-      "name": "Upload MP4 to Google Drive",
-      "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1820,
-        60
+        2770,
+        160
       ]
     },
     {
+      "id": "7249319c-5fee-51c7-a8ea-d36d906217d5",
+      "name": "Log each clip",
+      "type": "n8n-nodes-base.googleSheets",
       "parameters": {
         "operation": "append",
         "documentId": {
@@ -271,164 +307,179 @@
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "ShortsLedger"
+          "value": "Clips"
         },
+        "options": {},
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "job_id": "={{ $('GenMagic Check Video').item.json.id }}",
-            "model": "={{ $('GenMagic Check Video').item.json.model }}",
-            "video_url": "={{ $('GenMagic Check Video').item.json.url }}",
-            "cost_usd": "={{ $('GenMagic Check Video').item.json.cost_usd }}",
-            "balance_usd": "={{ $('GenMagic Check Video').item.json.balance_usd }}",
-            "drive_file": "={{ $json.webViewLink }}"
-          }
+            "batch_id": "={{ $('List completed shots').item.json.batch }}",
+            "shot": "={{ $('List completed shots').item.json.shot }}",
+            "job_id": "={{ $('Fetch each clip').item.json.id }}",
+            "model": "={{ $('Fetch each clip').item.json.model }}",
+            "cost_usd": "={{ $('Fetch each clip').item.json.cost_usd }}",
+            "drive_file": "={{ 'https://drive.google.com/file/d/' + $json.id + '/view' }}"
+          },
+          "schema": [
+            {
+              "id": "batch_id",
+              "displayName": "batch_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shot",
+              "displayName": "shot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive_file",
+              "displayName": "drive_file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": []
         }
       },
-      "id": "sheets-faceless-shorts",
-      "name": "Log Clip & Cost to Sheets",
-      "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2060,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $env.ALERT_EMAIL || 'ops@example.com' }}",
-        "subject": "GenMagic Video Render Failed (faceless-shorts)",
-        "message": "={{ 'Render failed (not billed). Job ID: ' + $json.id + ' Error: ' + ($json.error || 'unknown') }}"
-      },
-      "id": "fail-notify-faceless-shorts",
-      "name": "Notify Render Failure",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        1820,
-        340
+        3010,
+        160
       ]
     }
   ],
   "connections": {
-    "Daily Schedule Trigger": {
+    "Daily schedule": {
       "main": [
         [
           {
-            "node": "GenMagic Scriptwriter",
+            "node": "Read shot calendar",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Scriptwriter": {
+    "Read shot calendar": {
       "main": [
         [
           {
-            "node": "Parse Scenes & Prompts",
+            "node": "Prepare daily shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Parse Scenes & Prompts": {
+    "Prepare daily shots": {
       "main": [
         [
           {
-            "node": "GenMagic Opening Keyframe",
+            "node": "Quote the batch",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Opening Keyframe": {
+    "Quote the batch": {
       "main": [
         [
           {
-            "node": "GenMagic Start Video",
+            "node": "Check the spending limit",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Start Video": {
+    "Check the spending limit": {
       "main": [
         [
           {
-            "node": "Wait 20s",
+            "node": "Render approved shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait 20s": {
+    "Render approved shots": {
       "main": [
         [
           {
-            "node": "GenMagic Check Video",
+            "node": "List completed shots",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "GenMagic Check Video": {
+    "List completed shots": {
       "main": [
         [
           {
-            "node": "Is Video Ready?",
+            "node": "Fetch each clip",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Video Ready?": {
+    "Fetch each clip": {
       "main": [
         [
           {
-            "node": "Upload MP4 to Google Drive",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Did Render Fail?",
+            "node": "Save MP4 to Drive",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Did Render Fail?": {
+    "Save MP4 to Drive": {
       "main": [
         [
           {
-            "node": "Notify Render Failure",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait 20s",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Upload MP4 to Google Drive": {
-      "main": [
-        [
-          {
-            "node": "Log Clip & Cost to Sheets",
+            "node": "Log each clip",
             "type": "main",
             "index": 0
           }
@@ -439,8 +490,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": false
   }
 }

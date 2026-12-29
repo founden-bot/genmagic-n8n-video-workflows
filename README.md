@@ -1,16 +1,21 @@
-# GenMagic n8n Video Workflows (Production Templates)
+# GenMagic video workflows for n8n
 
-10 production-grade, multi-node **n8n** workflow JSON templates for automated AI video, batch product reels, and music generation using the verified [`n8n-nodes-genmagic`](https://www.npmjs.com/package/n8n-nodes-genmagic) community node (`v0.3.0+`).
+Start with one real photo or one row from your shot list. The first three workflows give you a batch quote and stop. Check the amount before you enable rendering. Each workflow saves finished MP4s to Google Drive and writes one Google Sheets row per clip.
 
-Every single-clip workflow uses **async polling** (`Wait for Completion = false` -> `Wait 20s` -> `Video > Get` -> `IF completed / failed`) so renders never time out an n8n worker, uploads finished MP4s to Google Drive, logs exact `cost_usd` and `balance_usd` to Google Sheets, and alerts on failed renders (failed renders are never billed). Workflow `07` uses the **Batch** resource (`n8n-nodes-genmagic@0.2.0`) to price (`Estimate Only`) and render up to **12 clips per batch on pay-as-you-go** (or **up to 100 clips per batch on any monthly plan**) in one request.
+1. [Daily vertical clips](workflows/01-faceless-youtube-shorts-veo31.json) reads the shots scheduled for today. Add up to twelve rows with the same date and a different shot name in each. [Setup and sheet columns](setup/shorts.md)
+2. [Shopify product videos](workflows/02-shopify-product-ugc-video-ads-seedance.json) takes the product photo from your store and makes three different camera moves. Keep one for the first run. [Setup and trigger](setup/shopify.md)
+3. [Property walkthrough shots](workflows/03-real-estate-listing-tour-veo31.json) takes one to three room photos in a password-protected form. Each source photo opens its own clip. [Setup and review](setup/property.md)
 
-## Included Workflows
+Import the JSON in n8n. Use the verified GenMagic node with Batch support, select your credentials and [get an API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). The **Prepare** step starts with `render = false`. Read **Quote the batch** and choose the maximum cents per trigger before changing it to true. A recurring trigger can place a new order every time it runs. Leave it inactive until you have tested an input. An order still processing after ten minutes can be looked up by ID with **Batch > Get**.
 
-| File | Use Case | Live Video Model | Est. Cost / Clip (Dec 2026) |
+[Check credit and plans](https://genmagic.co/pricing?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library) or [try a batch in your browser](https://genmagic.co/bulk-ai-video-generator?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). Pay as you go for up to 12 items in a batch. Monthly plans allow up to 100. The daily sheet example limits itself to 12.
+
+## Other workflows
+
+Check the trigger and price settings in each of these before running it. Some start paid work immediately.
+
+| File | Use case | Video model | Example cost in December 2026 |
 |---|---|---|---|
-| `workflows/01-faceless-youtube-shorts-veo31.json` | Daily Faceless YouTube Shorts | `google/veo-3.1-lite` (720p, 6s, audio) | $0.45 ($0.075/s) |
-| `workflows/02-shopify-product-ugc-video-ads-seedance.json` | Shopify Webhook -> UGC Video Ads | `bytedance/seedance-2.6-flash` (720p, 5s, audio) | $0.49 ($0.099/s) |
-| `workflows/03-real-estate-listing-tour-veo31.json` | Listing Photos -> Walkthrough Tour | `google/veo-3.1-lite` (1080p, 6s, audio) | $0.72 ($0.120/s) |
 | `workflows/04-consistent-character-series-happywan.json` | Consistent-Character Episodes | `alibaba/happywan` (720p, 8s, references, audio) | Live catalog rate |
 | `workflows/05-rss-news-to-vertical-video-grok.json` | RSS News -> Daily 9:16 Shorts | `meta/muse-video-2` or `alibaba/wan-3.0` (5s, audio) | $0.23 ($0.045/s) |
 | `workflows/06-lyria-4-song-and-cover-art.json` | Song Brief -> Full Track + Cover Art | `google/lyria-4` (full song) + Auto Image | $0.15/song + image |
@@ -18,13 +23,6 @@ Every single-clip workflow uses **async polling** (`Wait for Completion = false`
 | `workflows/08-batch-kling-45-muse-video-2-ugc-reels.json` | **Batch Spoken UGC & Product Reels** (`Estimate Only` + `max_total_cents` spend cap) | `meta/muse-video-2` (720p, 5s, audio) / `kwaivgi/kling-v4.5-preview` | $0.23/clip ($0.045/s) |
 | `workflows/09-batch-nano-banana-3-ecommerce-product-photos.json` | **Batch E-Commerce Product Photos** (`Estimate Only` + `max_total_cents` spend cap) | `google/gemini-nano-banana-3` (1:1) | $0.058/image |
 | `workflows/10-script-to-finished-film-storyboard-batch-join-voice.json` | **Script -> Storyboard -> Batch -> Voiceover -> Free MP4 Join** (`v0.3.0`) | `google/veo-3.1-lite` + `openai/gpt-audio-mini` | Free $0 estimate + free $0 join |
-
-## Quick Start (2 Minutes)
-
-1. In n8n, open **Nodes Panel** -> search **GenMagic** -> install the verified `n8n-nodes-genmagic` node (`v0.2.0` includes the **Batch** resource).
-2. Get a pay-as-you-go API key at [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows) ($0.50 starter credit after email verification; top-ups from $5 never expire).
-3. Download any JSON from `workflows/` and import via **Workflow menu -> Import from File**.
-4. Select your **GenMagic API**, Google Drive, and Google Sheets credentials and click **Execute Workflow**.
 
 ## Live Served Video Models on GenMagic (verified Dec 26, 2026)
 
