@@ -1,0 +1,310 @@
+{
+  "name": "One ad, a version for every presenter or product (GenMagic)",
+  "nodes": [
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f701",
+      "name": "How to use it",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ],
+      "parameters": {
+        "content": "## One ad, many versions\nOne ad and a list of pictures in, one version of the ad for each picture out.\n\n1. Open **Make this version** and **Is it ready?** and choose your **GenMagic API** credential in both (a free key comes with a starter credit at genmagic.co/get-api-key).\n2. In **Your ad**, put the public link to your ad (MP4, MOV or WebM, 4 to 30 seconds).\n3. Write one line for each version: a name, the link to the picture, and what to replace, with | between them.\n4. Select **Execute workflow**. Most versions take two to five minutes.\n\nUse only videos you have the rights to, and only people who agreed. Add your Google Drive, Slack or ad platform node after **The versions**: each video is in its **data** field.",
+        "height": 500,
+        "width": 380,
+        "color": 5
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f702",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f703",
+      "name": "Your ad",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "ad_url",
+              "value": "https://genmagic.co/examples/ugc/luma-serum-ad.mp4",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "versions",
+              "value": "mug | https://genmagic.co/examples/background-removal/mug-cutout.webp | Replace the bottle in her hand with the mug in the picture. She says: \"Meet North, the mug for slow mornings.\"",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "max_cost_cents",
+              "value": 200,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f704",
+      "name": "One per version",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ad = $input.first().json;\nconst rows = ad.versions.split('\\n').map((line) => line.split('|').map((part) => part.trim())).filter((row) => row[0]);\nif (!rows.length) throw new Error('Write at least one line in versions: name | picture link | what to replace');\nreturn rows.map(([name, picture, ...change]) => {\n  if (!picture || !change.length) throw new Error(`The line \"${name}\" needs a picture link and what to replace, with | between them.`);\n  return { json: { name, body: { video: ad.ad_url, references: [picture], prompt: change.join('|'), max_cost_cents: ad.max_cost_cents } } };\n});"
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f705",
+      "name": "Make this version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://genmagic.co/api/v1/videos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "genMagicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-GenMagic-Client",
+              "value": "n8n-workflow/1.0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 180000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f706",
+      "name": "Started",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const names = $('One per version').all().map((row) => row.json.name);\nconst jobs = $input.all().map((item, i) => ({ name: names[i], id: item.json.id, why: item.json.error?.description ?? item.json.error?.message ?? item.json.error }));\nif (!jobs.some((job) => job.id)) throw new Error(jobs[0]?.why || 'No version could be started.');\nreturn jobs.filter((job) => job.id).map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f707",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "amount": 45,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f708",
+      "name": "Is it ready?",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ $json.id }}",
+        "downloadFile": true,
+        "binaryPropertyName": "data"
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f709",
+      "name": "All done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ $('Is it ready?').all().every((v) => ['completed', 'failed'].includes(v.json.status)) || $runIndex > 60 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2e9b61d4-7c08-4f3a-b5e1-94d6a0c3f70a",
+      "name": "The versions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const started = $('Started').all().map((job) => job.json);\nconst made = $input.all().map((item) => ({\n  json: {\n    name: started.find((job) => job.id === item.json.id)?.name,\n    status: item.json.status,\n    video_url: item.json.url ?? null,\n    cost_usd: item.json.cost_usd ?? 0,\n    why: item.json.error?.description ?? item.json.error?.message ?? item.json.error ?? null,\n  },\n  ...(item.binary ? { binary: item.binary } : {}),\n}));\nconst refused = $('Make this version').all().map((item, i) => ({ item, name: $('One per version').all()[i]?.json.name })).filter(({ item }) => !item.json.id);\nreturn [...made, ...refused.map(({ item, name }) => ({ json: { name, status: 'refused', video_url: null, cost_usd: 0, why: item.json.error?.description ?? item.json.error?.message ?? item.json.error ?? null } }))];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Your ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your ad": {
+      "main": [
+        [
+          {
+            "node": "One per version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One per version": {
+      "main": [
+        [
+          {
+            "node": "Make this version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make this version": {
+      "main": [
+        [
+          {
+            "node": "Started",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Started": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Is it ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it ready?": {
+      "main": [
+        [
+          {
+            "node": "All done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All done?": {
+      "main": [
+        [
+          {
+            "node": "The versions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

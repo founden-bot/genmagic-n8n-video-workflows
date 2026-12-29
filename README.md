@@ -1,10 +1,11 @@
 # GenMagic video workflows for n8n
 
-Start with one real photo or one row from your shot list. The first three workflows give you a batch quote and stop. Check the amount before you enable rendering. Each workflow saves finished MP4s to Google Drive and writes one Google Sheets row per clip.
+Start with one real photo or one row from your shot list. The first three workflows give you a batch quote and stop. Check the amount before you enable rendering. Each of the three saves finished MP4s to Google Drive and writes one Google Sheets row per clip.
 
 1. [Daily vertical clips](workflows/01-faceless-youtube-shorts-veo31.json) reads the shots scheduled for today. Add up to twelve rows with the same date and a different shot name in each. [Setup and sheet columns](setup/shorts.md)
 2. [Shopify product videos](workflows/02-shopify-product-ugc-video-ads-seedance.json) takes the product photo from your store and makes three different camera moves. Keep one for the first run. [Setup and trigger](setup/shopify.md)
 3. [Property walkthrough shots](workflows/03-real-estate-listing-tour-veo31.json) takes one to three room photos in a password-protected form. Each source photo opens its own clip. [Setup and review](setup/property.md)
+4. [One ad, a version for every presenter or product](workflows/11-one-ad-many-presenters.json) takes the link to an ad you already have and a list of pictures. Each picture becomes its own version of the ad, with the same shots, room and movement. A version that would cost more than your limit is not made. [Setup and list format](setup/presenters.md)
 
 Import the JSON in n8n. Use the verified GenMagic node with Batch support, select your credentials and [get an API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). The **Prepare** step starts with `render = false`. Read **Quote the batch** and choose the maximum cents per trigger before changing it to true. A recurring trigger can place a new order every time it runs. Leave it inactive until you have tested an input. An order still processing after ten minutes can be looked up by ID with **Batch > Get**.
 
@@ -23,8 +24,9 @@ Check the trigger and price settings in each of these before running it. Some st
 | `workflows/08-batch-kling-45-muse-video-2-ugc-reels.json` | **Batch Spoken UGC & Product Reels** (`Estimate Only` + `max_total_cents` spend cap) | `meta/muse-video-2` (720p, 5s, audio) / `kwaivgi/kling-v4.5-preview` | $0.23/clip ($0.045/s) |
 | `workflows/09-batch-nano-banana-3-ecommerce-product-photos.json` | **Batch E-Commerce Product Photos** (`Estimate Only` + `max_total_cents` spend cap) | `google/gemini-nano-banana-3` (1:1) | $0.058/image |
 | `workflows/10-script-to-finished-film-storyboard-batch-join-voice.json` | **Script -> Storyboard -> Batch -> Voiceover -> Free MP4 Join** (`v0.3.0`) | `google/veo-3.1-lite` + `openai/gpt-audio-mini` | Free $0 estimate + free $0 join |
+| `workflows/11-one-ad-many-presenters.json` | **One finished ad -> a version per presenter or product** (`max_cost_cents` limit on every version) | `bytedance/seedance-2.6-flash-edit` (720p, 4-30s, audio) | $1.18 for a 10s ad |
 
-## Live Served Video Models on GenMagic (verified Dec 26, 2026)
+## Live Served Video Models on GenMagic (verified Dec 29, 2026)
 
 | Model ID | Best For | Resolutions | Durations | Native Audio | Live Per-Second Price |
 |---|---|---|---|---|---|
@@ -34,11 +36,12 @@ Check the trigger and price settings in each of these before running it. Some st
 | `google/veo-3.1-lite` | Fast high-volume clips, first+last frame | 720p, 1080p | 4s, 6s, 8s | Yes | $0.045/s silent, $0.075/s audio (720p) |
 | `kwaivgi/kling-v4.5-preview` | Long-take commercial shots up to 45s | 480p, 1080p | 3s-45s | Yes (always) | $0.0672/s (480p), $0.2687/s (1080p) |
 | `bytedance/seedance-2.6-flash` | Fast 720p/1080p UGC & product ads | 720p, 1080p | 4s-30s | Yes | $0.099/s (720p), $0.1989/s (1080p) |
+| `bytedance/seedance-2.6-flash-edit` | Another person or product in a video you already have | 720p | 4s-30s | Yes (always) | $0.1179/s (720p) |
 | `bytedance/seedance-2.6` | Hero 720p/1080p/4K commercial video | 720p, 1080p, 4K | 4s-30s | Yes | $0.2463/s (720p), $0.6065/s (1080p) |
 
 Live catalog (no key needed): `GET https://genmagic.co/api/v1/models?category=video` · Per-second table: [genmagic.co/video-api-pricing](https://genmagic.co/video-api-pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 
-## Official Batch SDKs, CLI & MCP (`genmagic@0.5.0` / `0.5.1` / `genmagic-mcp@1.1.0`)
+## Official Batch SDKs, CLI & MCP (`genmagic` and `genmagic-mcp`)
 
 Prefer code, CLI, or an AI coding agent alongside visual workflows? Every package shares the exact same `GENMAGIC_API_KEY`, pay-as-you-go balance, and Batch Video & Image API (`/api/v1/batches`):
 
@@ -82,6 +85,6 @@ Every model runs on one balance (pay-as-you-go top-ups from $5, valid for 12 mon
 Need to render **12 to 100 video clips or images in one API request** with `estimate_only: true` dry-run pricing, `max_total_cents` spend caps, webhooks, and **$0 charged on failed clips**?
 
 - **Runnable starters (Next.js + Vercel AI SDK, Remotion + Lyria 4, FastAPI + Standard Webhooks, LangChain / CrewAI / OpenAI Agents / MCP, n8n / Zapier / Make / Sanity / Directus):** [founden-bot/genmagic-plugin/starters](https://github.com/founden-bot/genmagic-plugin/tree/main/starters)
-- **Live pricing matrix script (no API key needed):** `GET https://genmagic.co/api/v1/models` (`xai/grok-imagine-video` $0.075/s, `wan/wan-3.0-i2v-fast` $0.08/s, `google/veo-3.1-lite` $0.09/s w/ audio, `bytedance/seedance-2.6-fast` $0.10/s w/ audio, `kuaishou/kling-4.5-preview` $0.20/s w/ audio, `recraft/remove-background` $0.015/cutout, `google/lyria-4` $0.15/song).
-- **23 live Batch SDK/agent/CMS packages:** `genmagic` (npm 0.5.0 / PyPI 0.5.1), `genmagic-mcp@1.1.0`, `n8n-nodes-genmagic@0.2.0`, `genmagic-ai-provider@0.2.1`, `genmagic-tanstack-ai@0.2.0`, `langchain-genmagic@1.1.0`, `openai-agents-genmagic@1.1.0`, `claude-agent-sdk-genmagic@1.1.0`, `mastra-genmagic@1.1.0`, `llamaindex-genmagic@1.1.0`, `google-adk-genmagic@1.1.0`, `crewai-genmagic@1.1.0`, `pydantic-ai-genmagic@1.1.0`, `agno-genmagic@1.1.0`, `flowise-genmagic@1.1.0`, `directus-extension-genmagic@1.1.0`, `sanity-plugin-genmagic@1.1.0`, `genmagic-pi@0.2.0`.
+- **Every model and its current price (no API key needed):** `GET https://genmagic.co/api/v1/models`. Copy the model IDs from there or from the table above.
+- **23 live Batch SDK/agent/CMS packages:** `genmagic` (npm and PyPI), `genmagic-mcp`, `n8n-nodes-genmagic@0.5.0`, `genmagic-ai-provider@0.2.1`, `genmagic-tanstack-ai@0.2.0`, `langchain-genmagic@1.1.0`, `openai-agents-genmagic@1.1.0`, `claude-agent-sdk-genmagic@1.1.0`, `mastra-genmagic@1.1.0`, `llamaindex-genmagic@1.1.0`, `google-adk-genmagic@1.1.0`, `crewai-genmagic@1.1.0`, `pydantic-ai-genmagic@1.1.0`, `agno-genmagic@1.1.0`, `flowise-genmagic@1.1.0`, `directus-extension-genmagic@1.1.0`, `sanity-plugin-genmagic@1.1.0`, `genmagic-pi@0.2.0`.
 - **Batch API docs & $0.50 free verified starter credit:** [genmagic.co/batch-video-api](https://genmagic.co/batch-video-api?utm_source=github&utm_medium=workflow-repo) | [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=workflow-repo)
