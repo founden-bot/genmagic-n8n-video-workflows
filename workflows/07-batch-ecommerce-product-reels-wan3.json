@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Batch E-Commerce Product Reels (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Up to 12 clips per batch on pay-as-you-go, or up to 100 clips per batch on any monthly plan (Pro $18/mo, Studio $49/mo, Team $149/mo).\n4. Step 1 prices the whole batch with `Estimate Only = true` and `max_total_cents` before spending a cent; Step 2 starts the server-side parallel batch; Step 3 polls `Batch > Get` until completed.",
+        "content": "## Batch E-Commerce Product Reels (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 are valid for 12 months).\n3. Up to 12 clips per batch on pay-as-you-go, or up to 100 clips per batch on any monthly plan (Pro $18/mo, Studio $49/mo, Team $149/mo).\n4. Step 1 prices the whole batch with `Estimate Only = true` and `max_total_cents` before spending a cent; Step 2 starts the server-side parallel batch; Step 3 polls `Batch > Get` until completed.",
         "height": 340,
         "width": 440,
         "color": 4

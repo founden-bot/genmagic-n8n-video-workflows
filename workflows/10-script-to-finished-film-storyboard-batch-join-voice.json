@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Script to Finished Film (n8n-nodes-genmagic v0.3.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.3.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Pipeline: **Account > Estimate Cost** ($0) -> **Video > Create Storyboard** (6 matching frames) -> **Batch > Create** (films all 6 scenes in parallel) -> **Audio > Generate Speech** (narration track) -> **Video > Join Clips** ($0 MP4 stitch with voiceover).",
+        "content": "## Script to Finished Film (n8n-nodes-genmagic v0.3.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.3.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 are valid for 12 months).\n3. Pipeline: **Account > Estimate Cost** ($0) -> **Video > Create Storyboard** (6 matching frames) -> **Batch > Create** (films all 6 scenes in parallel) -> **Audio > Generate Speech** (narration track) -> **Video > Join Clips** ($0 MP4 stitch with voiceover).",
         "height": 280,
         "width": 460,
         "color": 4

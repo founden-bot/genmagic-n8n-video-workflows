@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Batch Spoken UGC & Product Reels (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Uses `meta/muse-video-2` ($0.045/s 720p with native dialogue & sound) or swap one string to `kwaivgi/kling-v4.5-preview` ($0.0672/s).\n4. Step 1 prices the whole batch with `Estimate Only = true` and `max_total_cents` ($0); Step 2 launches up to 12 clips PAYG or 100 clips on monthly plans.",
+        "content": "## Batch Spoken UGC & Product Reels (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 are valid for 12 months).\n3. Uses `meta/muse-video-2` ($0.045/s 720p with native dialogue & sound) or swap one string to `kwaivgi/kling-v4.5-preview` ($0.0672/s).\n4. Step 1 prices the whole batch with `Estimate Only = true` and `max_total_cents` ($0); Step 2 launches up to 12 clips PAYG or 100 clips on monthly plans.",
         "height": 340,
         "width": 440,
         "color": 4

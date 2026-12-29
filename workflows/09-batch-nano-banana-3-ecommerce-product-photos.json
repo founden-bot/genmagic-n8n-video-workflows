@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Batch E-Commerce Product Photos (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 never expire).\n3. Uses `google/gemini-nano-banana-3` ($0.058/image) or swap one string to `openai/gpt-image-2.6-sunburst` or `black-forest-labs/flux-3-1-image`.\n4. Step 1 dry-run prices the entire SKU batch for $0 (`Estimate Only = true`); Step 2 renders up to 12 images PAYG or 100 images on monthly plans.",
+        "content": "## Batch E-Commerce Product Photos (n8n-nodes-genmagic v0.2.0+)\n1. Install verified community node `n8n-nodes-genmagic` (v0.2.0+).\n2. Get a pay-as-you-go API key at https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n-template ($0.50 starter credit, top-ups from $5 are valid for 12 months).\n3. Uses `google/gemini-nano-banana-3` ($0.058/image) or swap one string to `openai/gpt-image-2.6-sunburst` or `black-forest-labs/flux-3-1-image`.\n4. Step 1 dry-run prices the entire SKU batch for $0 (`Estimate Only = true`); Step 2 renders up to 12 images PAYG or 100 images on monthly plans.",
         "height": 340,
         "width": 440,
         "color": 4

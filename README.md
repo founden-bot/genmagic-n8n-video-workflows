@@ -59,7 +59,7 @@ Full batch API reference: [genmagic.co/batch-video-api](https://genmagic.co/batc
 
 ## Plans & Agency/Team Billing
 
-Every model runs on one balance (pay-as-you-go top-ups from $5 that never expire, or Monthly & Annual API/Studio plans):
+Every model runs on one balance (pay-as-you-go top-ups from $5, valid for 12 months, or Monthly & Annual API/Studio plans):
 
 | Plan | Monthly | Annual (2 months free, 12 months upfront) | Perks |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Every model runs on one balance (pay-as-you-go top-ups from $5 that never expire
 | **Studio** | $49/mo ($55 credit) | **$490/yr ($588 upfront credit)** | 100-item Batch API unlock, zero monthly reset on annual pool, up to 25 free team seats |
 | **Team & Agency** | $149/mo ($167 credit) | **$1,490/yr ($1,788 upfront credit)** | 100-item Batch API unlock, zero monthly reset on annual pool, up to 25 free team seats, white-label API |
 
-- **Bulk Credit Packs**: $100, $250, $500, and $1,000 non-expiring packs with free team seats and VAT/tax-ID invoices at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
+- **Bulk Credit Packs**: $100, $250, $500, and $1,000 packs valid for 12 months, with free team seats and VAT/tax-ID invoices at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 - **Commercial Showcase Templates (zero-signup previews & cost estimator)**: [genmagic.co/commercial-templates](https://genmagic.co/commercial-templates?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 - **Creator & Agency Affiliate Program**: Earn **15% cash** on every payment a referred customer makes in their first 30 days (credit packs up to $1,000 and monthly/annual plans), plus **10% in GenMagic credit** for the rest of their first 12 months at [genmagic.co/affiliates](https://genmagic.co/affiliates?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 
@@ -75,7 +75,7 @@ Every model runs on one balance (pay-as-you-go top-ups from $5 that never expire
 
 - **Make.com Public App & 6 Importable Blueprints (incl. Batch with `$0` dry-run & spend cap):** [genmagic-make-video-blueprints](https://github.com/founden-bot/genmagic-make-video-blueprints) | [genmagic.co/make](https://genmagic.co/make?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)
 - **Zapier Public App v1.0.6 (1-step `Generate Video` callback + `Start Batch` / `Find Batch`):** [Zapier Recipes](https://github.com/founden-bot/genmagic-make-video-blueprints/blob/main/zapier/README.md) | [genmagic.co/zapier](https://genmagic.co/zapier?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)
-- **100-Item Batches & Annual Plans:** Pay-as-you-go supports 1-12 items per batch (credit never expires); Pro ($18/mo), Studio ($49/mo), and Team & Agency ($149/mo) monthly & annual plans unlock up to 100 items per batch with +11% to +20% bonus credit ([genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)).
+- **100-Item Batches & Annual Plans:** Pay-as-you-go supports 1-12 items per batch (credit is valid for 12 months); Pro ($18/mo), Studio ($49/mo), and Team & Agency ($149/mo) monthly & annual plans unlock up to 100 items per batch with +11% to +20% bonus credit ([genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)).
 
 ## Batch Video & Image API Starters + 23 Live Packages (Dec 2026)
 
