@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "GenMagic n8n AI Video & Batch Workflows",
+  "description": "Importable n8n workflows for e-commerce product reels, UGC video ad batches, storyboards, and free clip joining on GenMagic API.",
+  "folders": [
+    "."
+  ]
+}
