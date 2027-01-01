@@ -37,7 +37,9 @@ The [mixed list](mixed-shots.csv) starts with nine four-second shots with photos
 
 ## Check the first shot on your account
 
-Use the model's **get_key** link in the CSV. Save the key in an n8n credential. Keep keys out of workflow JSON and sheets.
+[Import the first-shot workflow](https://raw.githubusercontent.com/founden-bot/genmagic-n8n-video-workflows/main/production/check-first-shot.json) to check one example on Veo. It starts with **Estimate Only** on and a limit of 27 cents. Connect a GenMagic API credential to the middle node and execute. The last step reports the price, whether your balance covers it and whether you placed an order. We checked it in n8n with GenMagic 0.5.2 and 0.6.0. Both returned $0.27 with no order. Keep the workflow and execution history private.
+
+For another model, use its **get_key** link in the CSV. Save the key in an n8n credential. Keep keys out of workflow JSON and sheets.
 
 With **GenMagic 0.6.0 or later**, connect a group of rows with the same settings to **Batch > Make Videos From Rows**. Select the model, seconds, shape and sound. Match the prompt, ID and optional photo columns. Keep **First Row Only** selected and **Start Rendering** off to check the price and balance.
 

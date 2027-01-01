@@ -1,0 +1,102 @@
+{
+  "name": "Check one Veo shot against your GenMagic balance",
+  "nodes": [
+    {
+      "name": "Check the first shot",
+      "id": "ecabc171-836b-51cd-92f8-de6acd5ddbca",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "One six-second clip",
+      "id": "2262ffce-9903-5ff2-b19a-e51204032eb2",
+      "type": "n8n-nodes-genmagic.genMagic",
+      "typeVersion": 2,
+      "position": [
+        285,
+        320
+      ],
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "batchType": "video",
+        "estimateOnly": true,
+        "batchVideoModel": "google/veo-3.1-lite",
+        "itemsJson": "[\n  {\n    \"custom_id\": \"table-01\",\n    \"prompt\": \"Slow camera push toward a slate blue teapot on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n  }\n]",
+        "waitForCompletion": false,
+        "options": {
+          "duration": 6,
+          "generate_audio": false,
+          "resolution": "720p",
+          "aspect_ratio": "9:16",
+          "max_total_cents": 27
+        }
+      }
+    },
+    {
+      "name": "Read the result",
+      "id": "cfbadba1-3f2e-57ac-9452-0e0c25558588",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        595,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// Put only the fields needed for review in the final output.\nconst q = $input.first().json;\nif (q.object === 'batch.estimate') {\n  if (q.items !== 1 || typeof q.estimated_total_cents !== 'number') throw new Error('Review the single item and price.');\n  return [{json:{\n    ordered:false, model:q.model, seconds:q.duration, resolution:q.resolution, sound:q.generate_audio,\n    price_usd:q.estimated_total_cents/100, covered:q.covered ?? null,\n    key_limit_ok:q.api_key_budget?.within_key_limit ?? null,\n    next:q.api_key_budget?.within_key_limit === false ? 'Review the key limit before ordering.' :\n      q.covered === true ? 'Review the price. Only turn off Estimate Only to order one clip.' :\n      'Check your balance or add credit, then recheck before ordering.',\n    account:'https://genmagic.co/app?topup=open&utm_source=github&utm_medium=n8n&utm_campaign=video-rows'\n  }}];\n}\nif (!q.id) throw new Error('No order ID. Check recent batches before retrying.');\nreturn [{json:{ordered:true, id:q.id, status:q.status, next:'Switch Estimate Only back on before running this workflow again. Use Batch > Get with this id to review the clip.'}}];"
+      }
+    },
+    {
+      "name": "One clip only",
+      "id": "e1f3751d-f4ee-5a2d-a439-db4d162f7f6e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -55,
+        -80
+      ],
+      "parameters": {
+        "width": 850,
+        "height": 323,
+        "color": 5,
+        "content": "## Check one shot on your account\n[Get a GenMagic API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=google%2Fveo-3.1-lite) and store it in a **GenMagic API** credential in the middle node. Keep **Estimate Only** on and run once. This checks one six-second Veo 3.1 Lite clip at 720p without sound. The limit is 27 cents. If the price rises the request stops.\n\nReplace the sample in **Items (JSON)** with one shot of your own. Keep the credential and execution history private. To order that clip, check the price first, turn **Estimate Only** off and run once. Each new run with it off can spend credit. Turn it back on immediately. Use **Batch > Get** with the returned ID."
+      }
+    }
+  ],
+  "connections": {
+    "Check the first shot": {
+      "main": [
+        [
+          {
+            "node": "One six-second clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One six-second clip": {
+      "main": [
+        [
+          {
+            "node": "Read the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

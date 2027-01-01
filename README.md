@@ -2,7 +2,7 @@
 
 ## Can you make 24 product clips for $10?
 
-[Import this n8n workflow](https://raw.githubusercontent.com/founden-bot/genmagic-n8n-video-workflows/main/production/compare-video-batches.json) · [See the shot lists and quotes](production/) · [Get a key for the first shot](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=google%2Fveo-3.1-lite)
+[Import this n8n workflow](https://raw.githubusercontent.com/founden-bot/genmagic-n8n-video-workflows/main/production/compare-video-batches.json) · [See the shot lists and quotes](production/) · [Check one shot on your balance](https://raw.githubusercontent.com/founden-bot/genmagic-n8n-video-workflows/main/production/check-first-shot.json) · [Get a key for the first shot](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=google%2Fveo-3.1-lite)
 
 Run the sample without credentials, or connect your Google Sheet. It compares three models and exports a CSV. Only counts and settings go to the price endpoint. It never orders clips.
 
