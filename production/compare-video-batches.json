@@ -1,0 +1,461 @@
+{
+  "name": "Compare video batch costs on Veo, Seedance and Wan with Google Sheets and GenMagic",
+  "nodes": [
+    {
+      "name": "Review video costs",
+      "id": "7356a310-3764-5dce-b30f-fbce82feb327",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Set the production budget",
+      "id": "5863da4f-ac12-523e-9e77-de7ed307c199",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        245,
+        320
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"budget_usd\": 10,\n  \"extra_takes\": 3,\n  \"sheet_url\": \"\",\n  \"sheet_tab\": \"Shots\",\n  \"save_to_drive\": false\n}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Use the studio sheet",
+      "id": "b5513cce-469e-5622-916b-ff9fcfdf0cac",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        510,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "826f66ea-51d6-41ab-a735-08177dad26a3",
+              "leftValue": "={{ $json.sheet_url.trim().length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Read the shot list",
+      "id": "33313b27-db28-5ac6-a21e-2e3597912ad9",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        815,
+        140
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $json.sheet_url.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.sheet_tab }}"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Example product list",
+      "id": "549c6b79-07d0-53ca-99dc-95cc9ae5831e",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        735,
+        515
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"products\": [\n    {\n      \"sku\": \"table-01\",\n      \"prompt\": \"Slow camera push toward a slate blue teapot on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-02\",\n      \"prompt\": \"Slow camera push toward a white espresso cup on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-03\",\n      \"prompt\": \"Slow camera push toward a glazed sugar bowl on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-04\",\n      \"prompt\": \"Slow camera push toward a ribbed glass pitcher on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-05\",\n      \"prompt\": \"Slow camera push toward a speckled pasta bowl on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-06\",\n      \"prompt\": \"Slow camera push toward a stoneware carafe on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-07\",\n      \"prompt\": \"Slow camera push toward a maple serving tray on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-08\",\n      \"prompt\": \"Slow camera push toward a smoked glass tumbler on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-09\",\n      \"prompt\": \"Slow camera push toward a ceramic oil cruet on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-10\",\n      \"prompt\": \"Slow camera push toward a cork trivet on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-11\",\n      \"prompt\": \"Slow camera push toward a terracotta bread plate on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-12\",\n      \"prompt\": \"Slow camera push toward a brass measuring spoon on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-13\",\n      \"prompt\": \"Slow camera push toward a linen napkin on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-14\",\n      \"prompt\": \"Slow camera push toward a olive wood salad fork on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-15\",\n      \"prompt\": \"Slow camera push toward a glass butter dish on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-16\",\n      \"prompt\": \"Slow camera push toward a walnut knife block on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-17\",\n      \"prompt\": \"Slow camera push toward a stainless milk jug on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-18\",\n      \"prompt\": \"Slow camera push toward a ceramic lemon press on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-19\",\n      \"prompt\": \"Slow camera push toward a black pepper mill on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-20\",\n      \"prompt\": \"Slow camera push toward a enamel roasting pan on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-21\",\n      \"prompt\": \"Slow camera push toward a cast iron skillet on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-22\",\n      \"prompt\": \"Slow camera push toward a copper saucepan on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-23\",\n      \"prompt\": \"Slow camera push toward a woven bread basket on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    },\n    {\n      \"sku\": \"table-24\",\n      \"prompt\": \"Slow camera push toward a folded tea towel on an oak table. Late sunlight crosses the surface. Keep the product still and centered.\"\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "name": "One item per product",
+      "id": "de54dc36-7be1-5da3-8998-d0f04af7cc2f",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        965,
+        515
+      ],
+      "parameters": {
+        "fieldToSplitOut": "products",
+        "options": {}
+      }
+    },
+    {
+      "name": "Group by length sound and photo",
+      "id": "fb75f0a3-829d-56af-9c18-d0c46539634f",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        310
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Set the production budget').first().json;\nif (!Number.isFinite(cfg.budget_usd) || cfg.budget_usd < 0 ||\n    !Number.isInteger(cfg.extra_takes) || cfg.extra_takes < 0 || cfg.extra_takes > 100)\n  throw new Error('Use a nonnegative dollar budget and 0 to 100 extra takes.');\nconst ids = new Set();\nconst groups = new Map();\nfor (const [i, {json:r}] of $input.all().entries()) {\n  const fail = reason => { throw new Error('Input row ' + (i + 1) + ': ' + reason); };\n  const id = String(r.sku ?? '').trim();\n  if (!id || id.length > 200 || ids.has(id)) fail('Use a unique SKU of at most 200 characters.');\n  ids.add(id);\n  if (typeof r.prompt !== 'string' || !r.prompt.trim() || r.prompt.trim().length > 32000)\n    fail('Supply a prompt of 1 to 32000 characters.');\n  const duration = Number(String(r.seconds ?? '').trim() || '6');\n  if (![4,6,8].includes(duration)) fail('Seconds must be 4, 6 or 8.');\n  const sound = String(r.sound ?? '').toLowerCase().trim() || 'false';\n  if (!['true','false'].includes(sound)) fail('Sound must be TRUE or FALSE.');\n  const photo = String(r.photo_url ?? '').trim();\n  if (photo && !/^https:\\/\\/[^@\\s/?#]+(?:[/?#][^\\s]*)?$/i.test(photo))\n    fail('Use a public HTTPS photo URL or leave the field blank.');\n  const signature = [duration, sound, Boolean(photo)].join('/');\n  if (!groups.has(signature)) groups.set(signature, {duration, generate_audio:sound==='true', frames:photo ? 1 : 0, count:0});\n  groups.get(signature).count++;\n}\nif (!ids.size || ids.size > 100) throw new Error('Select 1 to 100 rows per production list.');\n// The first group always contains the first input row. Only settings and counts leave this step.\nconst models = ['google/veo-3.1-lite','bytedance/seedance-2.0-mini','alibaba/wan-3.0'];\nreturn models.flatMap(model => Array.from(groups.values(), g => ({json:{model, resolution:'720p', ...g}})));\n"
+      }
+    },
+    {
+      "name": "Get live GenMagic prices",
+      "id": "d3988e77-5961-53f6-8368-e9357bed8f5c",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        310
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://genmagic.co/api/v1/estimate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-GenMagic-Client",
+              "value": "n8n-video-budget/1.0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 300
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1200
+    },
+    {
+      "name": "Compare cost against budget",
+      "id": "7a2a18aa-633d-5a1f-ba5d-b6f0ebc8e898",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        310
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Set the production budget').first().json;\nconst wanted = $('Group by length sound and photo').all();\nconst got = $input.all();\nif (!got.length || got.length !== wanted.length) throw new Error('A quote is missing. Run the price check again.');\nconst prices = new Map();\nconst usd = cents => Number((cents / 100).toFixed(6));\nconst stamp = new Date().toISOString();\nfor (const [i, {json:q}] of got.entries()) {\n  const w = wanted[i].json;\n  if (q.model !== w.model || q.currency !== 'usd' || q.category !== 'video' || q.count !== w.count ||\n      q.basis?.duration_seconds !== w.duration || q.basis?.resolution !== w.resolution ||\n      Boolean(q.basis?.generate_audio) !== w.generate_audio || Number(q.basis?.frames ?? 0) !== w.frames ||\n      !Number.isFinite(q.per_call_cents) || q.per_call_cents <= 0 ||\n      !Number.isFinite(q.total_cents) || q.total_cents <= 0)\n    throw new Error('The model or quote no longer matches the requested settings. Check the price responses.');\n  if (!prices.has(w.model)) prices.set(w.model, {\n    first:q.per_call_cents, name:q.name, rows:0, cost:0, max:0, groups:0, seconds:0,\n    median:q.render_time?.typical_seconds ?? '', p90:q.render_time?.slow_seconds ?? ''\n  });\n  const a = prices.get(w.model);\n  a.rows += w.count;\n  a.cost += q.total_cents;\n  a.max = Math.max(a.max, q.per_call_cents);\n  a.groups++;\n  a.seconds += w.count * w.duration;\n}\nif (prices.size !== 3) throw new Error('Expected three video models.');\nreturn Array.from(prices, ([model,a]) => {\n  const padded = a.cost + cfg.extra_takes * a.max;\n  const left = usd(cfg.budget_usd * 100 - padded);\n  return {json:{\n    model, clips:a.rows, seconds:a.seconds, groups:a.groups,\n    first_usd:usd(a.first), first_cap_cents:Math.ceil(a.first), remaining_usd:usd(a.cost-a.first),\n    order_usd:usd(a.cost), extra_takes:cfg.extra_takes, including_extras_usd:usd(padded),\n    budget_usd:cfg.budget_usd, over_budget_usd:Math.max(0,-left), spare_usd:Math.max(0,left),\n    decision:left>=0 ? 'Within budget with extras' : usd(a.cost)<=cfg.budget_usd ? 'Base order only' : 'Over budget',\n    median_clip_seconds:a.median, p90_clip_seconds:a.p90, checked_at:stamp,\n    get_key:'https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=' + encodeURIComponent(model)\n  }};\n}).sort((a,b) => a.json.including_extras_usd-b.json.including_extras_usd);\n"
+      }
+    },
+    {
+      "name": "Export the comparison",
+      "id": "170c27d8-1e5f-5b36-9dd1-2193e581ecc8",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2010,
+        310
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "video-budget.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "name": "Save a copy",
+      "id": "c3e768eb-db9d-5bbe-afdf-506596ef4176",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2260,
+        310
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fffa541a-efc6-4940-a755-403c28acc154",
+              "leftValue": "={{ $('Set the production budget').first().json.save_to_drive }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "File the quote in Drive",
+      "id": "35a3871c-9bd9-512a-b569-9073be784dd4",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2520,
+        140
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "=video-budget-{{ $now.toFormat(\"yyyyMMdd-HHmmss\") }}.csv",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive",
+          "cachedResultName": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "inputDataFieldName": "data",
+        "options": {}
+      }
+    },
+    {
+      "name": "Start here",
+      "id": "6c3d6b4d-cb0d-5f43-b2cf-ae5868c8b21e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -290
+      ],
+      "parameters": {
+        "content": "## Price a video shoot before you order\n**Run once with no credentials.** Start with 24 sample product shots, a $10 budget and three optional retakes. Change those numbers in **Set the production budget**. This workflow only checks prices.\n\n### Your own list\nConnect your Google Sheets account in **Read the shot list** and set `sheet_url` and `sheet_tab` in the budget step. For a CSV import, connect **Extract from File** directly to **Group by length sound and photo** after the budget step.",
+        "width": 625,
+        "height": 415,
+        "color": 5
+      }
+    },
+    {
+      "name": "Sheet format",
+      "id": "f1a07f4e-07be-5e87-a063-858d99b52e39",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        630,
+        -290
+      ],
+      "parameters": {
+        "content": "## One shot per row\nUse 1 to 100 rows. Required headers are **sku** (unique) and **prompt** (the action to film).\n\nOptional headers\n* **seconds** 4, 6 or 8 (default 6)\n* **sound** TRUE or FALSE (default FALSE)\n* **photo_url** public HTTPS opening photo\n\nThe sample uses six seconds without sound or photos. Every quote is for 720p.",
+        "width": 500,
+        "height": 355,
+        "color": 7
+      }
+    },
+    {
+      "name": "How we price",
+      "id": "53e45007-c7e1-5935-a0d1-818a7303831f",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1170,
+        -290
+      ],
+      "parameters": {
+        "content": "## Compare the same job on Veo, Seedance and Wan\nThe workflow groups rows by duration, sound and opening photo. Only model IDs, counts and settings go to the public price endpoint. Your prompts, SKUs and photo links stay inside n8n.\n\n**Compare cost against budget** shows the first shot, the rest and the full order. Each extra take uses that model’s most expensive shot in your list. A quoted time describes one recent clip on that model. It cannot predict the total wait.\n\nFor a first test, [get a GenMagic key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows) and check just the first row in GenMagic Batch with estimation on.",
+        "width": 780,
+        "height": 385,
+        "color": 6
+      }
+    },
+    {
+      "name": "Save your numbers",
+      "id": "a97fee97-e80f-5214-a3cb-95195b01cc16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1995,
+        -290
+      ],
+      "parameters": {
+        "content": "## Take the quote to a production review\nDownload the CSV from **Export the comparison**. Each model gets one line with the budget gap or spare credit in US dollars. No order has been placed.\n\nFor a dated copy in a shared folder, connect Google Drive, choose the folder in **File the quote in Drive** and set `save_to_drive` to true. The report excludes product details. Recheck prices before you render.",
+        "width": 740,
+        "height": 345,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Review video costs": {
+      "main": [
+        [
+          {
+            "node": "Set the production budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set the production budget": {
+      "main": [
+        [
+          {
+            "node": "Use the studio sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use the studio sheet": {
+      "main": [
+        [
+          {
+            "node": "Read the shot list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Example product list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the shot list": {
+      "main": [
+        [
+          {
+            "node": "Group by length sound and photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group by length sound and photo": {
+      "main": [
+        [
+          {
+            "node": "Get live GenMagic prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get live GenMagic prices": {
+      "main": [
+        [
+          {
+            "node": "Compare cost against budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare cost against budget": {
+      "main": [
+        [
+          {
+            "node": "Export the comparison",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export the comparison": {
+      "main": [
+        [
+          {
+            "node": "Save a copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save a copy": {
+      "main": [
+        [
+          {
+            "node": "File the quote in Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example product list": {
+      "main": [
+        [
+          {
+            "node": "One item per product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per product": {
+      "main": [
+        [
+          {
+            "node": "Group by length sound and photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

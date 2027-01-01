@@ -1,5 +1,21 @@
 # GenMagic video workflows for n8n
 
+## Can you make 24 product clips for $10?
+
+[Import this n8n workflow](https://raw.githubusercontent.com/founden-bot/genmagic-n8n-video-workflows/main/production/compare-video-batches.json) · [See the shot lists and quotes](production/) · [Get a key for the first shot](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=google%2Fveo-3.1-lite)
+
+Run the sample without credentials, or connect your Google Sheet. It compares three models and exports a CSV. Only counts and settings go to the price endpoint. It never orders clips.
+
+| January 1, 2027 quote | First shot | 24 six-second clips | With 3 extra takes |
+| --- | ---: | ---: | ---: |
+| Veo 3.1 Lite | $0.27 | $6.48 | $7.29 |
+| Seedance 2.0 Mini | $0.369 | $8.856 | $9.963 |
+| Wan 3.0 | $0.54 | $12.96 | $14.58 |
+
+The sample uses 720p without sound. [Adding photos, sound and longer shots](production/mixed-quote.csv) puts Seedance over $10 with retakes. Rerun for current prices. The [first-shot instructions](production/#check-the-first-shot-on-your-account) let you check a single row against your balance before spending.
+
+## Workflows for making the clips
+
 Start with one real photo or one row from your shot list. The first three workflows give you a batch quote and stop. Check the amount before you enable rendering. Each of the three saves finished MP4s to Google Drive and writes one Google Sheets row per clip.
 
 1. [Daily vertical clips](workflows/01-faceless-youtube-shorts-veo31.json) reads the shots scheduled for today. Add up to twelve rows with the same date and a different shot name in each. [Setup and sheet columns](setup/shorts.md)
@@ -9,7 +25,7 @@ Start with one real photo or one row from your shot list. The first three workfl
 
 Import the JSON in n8n. Use the verified GenMagic node with Batch support, select your credentials and [get an API key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). The **Prepare** step starts with `render = false`. Read **Quote the batch** and choose the maximum cents per trigger before changing it to true. A recurring trigger can place a new order every time it runs. Leave it inactive until you have tested an input. An order still processing after ten minutes can be looked up by ID with **Batch > Get**.
 
-[Check credit and plans](https://genmagic.co/pricing?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library) or [try a batch in your browser](https://genmagic.co/bulk-ai-video-generator?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). Pay as you go for up to 12 items in a batch. Monthly plans allow up to 100. The daily sheet example limits itself to 12.
+[Check credit and plans](https://genmagic.co/pricing?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library) or [try a batch in your browser](https://genmagic.co/bulk-ai-video-generator?utm_source=github&utm_medium=n8n&utm_campaign=studio-cuts-library). You can make up to 12 items per batch before purchase, up to 100 after one credit purchase or with a plan. The daily sheet example limits itself to 12.
 
 ## Other workflows
 
@@ -66,9 +82,9 @@ Every model runs on one balance (pay-as-you-go top-ups from $5, valid for 12 mon
 
 | Plan | Monthly | Annual (2 months free, 12 months upfront) | Perks |
 | --- | --- | --- | --- |
-| **Pro** | $18/mo ($20 credit) | $180/yr ($216 upfront credit) | 100-item Batch API unlock, +12% Auto Top-Up refills, VAT/tax-ID invoices |
-| **Studio** | $49/mo ($55 credit) | **$490/yr ($588 upfront credit)** | 100-item Batch API unlock, zero monthly reset on annual pool, up to 25 free team seats |
-| **Team & Agency** | $149/mo ($167 credit) | **$1,490/yr ($1,788 upfront credit)** | 100-item Batch API unlock, zero monthly reset on annual pool, up to 25 free team seats, white-label API |
+| **Pro** | $18/mo ($20 credit) | $180/yr ($216 upfront credit) | 100 items per batch, +12% Auto Top-Up refills, VAT/tax-ID invoices |
+| **Studio** | $49/mo ($55 credit) | **$490/yr ($588 upfront credit)** | 100 items per batch, zero monthly reset on annual pool, up to 25 free team seats |
+| **Team & Agency** | $149/mo ($167 credit) | **$1,490/yr ($1,788 upfront credit)** | 100 items per batch, zero monthly reset on annual pool, up to 25 free team seats, white-label API |
 
 - **Bulk Credit Packs**: $100, $250, $500, and $1,000 packs valid for 12 months, with free team seats and VAT/tax-ID invoices at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
 - **Commercial Showcase Templates (zero-signup previews & cost estimator)**: [genmagic.co/commercial-templates](https://genmagic.co/commercial-templates?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows).
@@ -78,7 +94,7 @@ Every model runs on one balance (pay-as-you-go top-ups from $5, valid for 12 mon
 
 - **Make.com Public App & 6 Importable Blueprints (incl. Batch with `$0` dry-run & spend cap):** [genmagic-make-video-blueprints](https://github.com/founden-bot/genmagic-make-video-blueprints) | [genmagic.co/make](https://genmagic.co/make?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)
 - **Zapier Public App v1.0.6 (1-step `Generate Video` callback + `Start Batch` / `Find Batch`):** [Zapier Recipes](https://github.com/founden-bot/genmagic-make-video-blueprints/blob/main/zapier/README.md) | [genmagic.co/zapier](https://genmagic.co/zapier?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)
-- **100-Item Batches & Annual Plans:** Pay-as-you-go supports 1-12 items per batch (credit is valid for 12 months); Pro ($18/mo), Studio ($49/mo), and Team & Agency ($149/mo) monthly & annual plans unlock up to 100 items per batch with +11% to +20% bonus credit ([genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=n8n-video-workflows)).
+- **Batch limits**. Add credit once (from $5) or choose a plan to raise the batch limit from 12 to 100.
 
 ## Batch Video & Image API Starters + 23 Live Packages (Dec 2026)
 
@@ -86,7 +102,7 @@ Need to render **12 to 100 video clips or images in one API request** with `esti
 
 - **Runnable starters (Next.js + Vercel AI SDK, Remotion + Lyria 4, FastAPI + Standard Webhooks, LangChain / CrewAI / OpenAI Agents / MCP, n8n / Zapier / Make / Sanity / Directus):** [founden-bot/genmagic-plugin/starters](https://github.com/founden-bot/genmagic-plugin/tree/main/starters)
 - **Every model and its current price (no API key needed):** `GET https://genmagic.co/api/v1/models`. Copy the model IDs from there or from the table above.
-- **23 live Batch SDK/agent/CMS packages:** `genmagic` (npm and PyPI), `genmagic-mcp`, `n8n-nodes-genmagic@0.5.0`, `genmagic-ai-provider@0.2.1`, `genmagic-tanstack-ai@0.2.0`, `langchain-genmagic@1.1.0`, `openai-agents-genmagic@1.1.0`, `claude-agent-sdk-genmagic@1.1.0`, `mastra-genmagic@1.1.0`, `llamaindex-genmagic@1.1.0`, `google-adk-genmagic@1.1.0`, `crewai-genmagic@1.1.0`, `pydantic-ai-genmagic@1.1.0`, `agno-genmagic@1.1.0`, `flowise-genmagic@1.1.0`, `directus-extension-genmagic@1.1.0`, `sanity-plugin-genmagic@1.1.0`, `genmagic-pi@0.2.0`.
+- **23 live Batch SDK/agent/CMS packages:** `genmagic` (npm and PyPI), `genmagic-mcp`, `n8n-nodes-genmagic`, `genmagic-ai-provider@0.2.1`, `genmagic-tanstack-ai@0.2.0`, `langchain-genmagic@1.1.0`, `openai-agents-genmagic@1.1.0`, `claude-agent-sdk-genmagic@1.1.0`, `mastra-genmagic@1.1.0`, `llamaindex-genmagic@1.1.0`, `google-adk-genmagic@1.1.0`, `crewai-genmagic@1.1.0`, `pydantic-ai-genmagic@1.1.0`, `agno-genmagic@1.1.0`, `flowise-genmagic@1.1.0`, `directus-extension-genmagic@1.1.0`, `sanity-plugin-genmagic@1.1.0`, `genmagic-pi@0.2.0`.
 - **Batch API docs & $0.50 free verified starter credit:** [genmagic.co/batch-video-api](https://genmagic.co/batch-video-api?utm_source=github&utm_medium=workflow-repo) | [genmagic.co/get-api-key](https://genmagic.co/get-api-key?utm_source=github&utm_medium=workflow-repo)
 
 ### Drop-In API Migration & Official SDK Guides

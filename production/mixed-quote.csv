@@ -1,0 +1,4 @@
+﻿model,clips,seconds,groups,first_usd,first_cap_cents,remaining_usd,order_usd,extra_takes,including_extras_usd,budget_usd,over_budget_usd,spare_usd,decision,median_clip_seconds,p90_clip_seconds,checked_at,get_key
+google/veo-3.1-lite,24,146,3,0.3,30,7.35,7.65,3,8.73,10,0,1.27,Within budget with extras,45,77,2027-01-01T06:36:28.320Z,https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=google%2Fveo-3.1-lite
+bytedance/seedance-2.0-mini,24,146,3,0.246,25,8.733,8.979,3,10.455,10,0.455,0,Base order only,154,224,2027-01-01T06:36:28.320Z,https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=bytedance%2Fseedance-2.0-mini
+alibaba/wan-3.0,24,146,3,0.36,36,12.78,13.14,3,15.3,10,5.3,0,Over budget,152,317,2027-01-01T06:36:28.320Z,https://genmagic.co/get-api-key?utm_source=github&utm_medium=n8n&utm_campaign=video-rows&model=alibaba%2Fwan-3.0
